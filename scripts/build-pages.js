@@ -127,6 +127,11 @@ const STYLESHEETS = [
   'src/stylesheets/page-transitions.css',
 ]
 
+// Browser tab text: the site, then the section, then the project on detail pages
+// ("Parker Roth / Design", "Parker Roth / Design / Project")
+const SITE_TITLE = 'Parker Roth'
+const sectionTitle = key => [SITE_TITLE, NAV.find(item => item.key === key).label].join(' / ')
+
 const page = ({ title, active, main }) => `<!doctype html>
 <html lang="en">
 <head>
@@ -249,19 +254,19 @@ const photo = CATEGORIES.find(c => c.key === 'photo')
 
 const pages = {
   'index.html': page({
-    title: 'Design — Parker Douglas Roth',
+    title: sectionTitle('design'),
     active: 'design',
     main: rowsFor('index.html').map(carousel).join('\n'),
   }),
 
   'video.html': page({
-    title: 'Video — Parker Douglas Roth',
+    title: sectionTitle('video'),
     active: 'video',
     main: rowsFor('video.html').map(carousel).join('\n'),
   }),
 
   'photo.html': page({
-    title: 'Photo — Parker Douglas Roth',
+    title: sectionTitle('photo'),
     active: 'photo',
     main: `<header class="content-header content-header--sticky" data-floating-header>
   <nav class="breadcrumbs" aria-label="Section">
@@ -277,7 +282,7 @@ ${items(photo).map(i => `  <li><a class="media-grid__link" href="${detailHref(ph
 for (const category of CATEGORIES) {
   for (const i of items(category)) {
     pages[detailHref(category, i)] = page({
-      title: `${TITLE} — Parker Douglas Roth`,
+      title: `${sectionTitle(category.nav)} / ${TITLE}`,
       active: category.nav,
       main: detail({
         trail: [{ label: category.label, href: category.page }, { label: TITLE }],
