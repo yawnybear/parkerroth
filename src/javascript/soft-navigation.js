@@ -1,0 +1,196 @@
+// Opens pages without a full page load. Clicking a link to another page in the same
+// section (a card, a photo tile, the X, a breadcrumb) fetches that page and swaps in
+// only its <main>; the side panel and footer stay mounted. The address bar, title and
+// back/forward stay in sync, and the card ⇄ detail morph runs as a same-document view
+// transition (same names and CSS as the cross-document one, see page-transitions.css).
+//
+// Links to another section (the nav changes) and anything that fails to fetch fall
+// back to a normal navigation, so every page still works on its own and without JS.
+//
+// Page behaviours register through PageContent.onLoad(setup): setup(main, signal) runs
+// for the current page right away and again after every swap. The signal aborts when
+// that content is swapped out, so listeners and observers tied to it can be removed.
+// Load this script first (deferred) so the other scripts can register.
+;(() => {
+  const MAIN = '.page-content__main'
+  const CARD_SELECTOR = 'a.card, a.media-grid__link'
+  const VT_NAME = 'project-detail'
+
+  const main = document.querySelector(MAIN)
+  const setups = []
+  let content = new AbortController()
+
+  window.PageContent = {
+    onLoad(setup) {
+      setups.push(setup)
+      if (main) setup(main, content.signal)
+    },
+  }
+  if (!main) return
+
+  const pathOf = url => new URL(url, location.href).pathname
+  const sectionOf = doc => doc.querySelector('.nav-item--active')?.getAttribute('href') ?? null
+  const section = sectionOf(document)
+  let currentPath = pathOf(location.href)
+
+  main.tabIndex = -1 // focus target after a swap
+
+  // ---- Fetching ------------------------------------------------------------
+  // One request per page, kept for the visit. The current page is seeded from the DOM
+  // (before other scripts change it), so going back to it needs no request at all.
+  const pages = new Map()
+  const snapshot = (doc, m) => ({ title: doc.title, html: m.innerHTML, section: sectionOf(doc) })
+  const pristine = main.cloneNode(true)
+  // page-transitions.js may already have named a card for the arriving transition
+  pristine.querySelectorAll('[data-vt-named]').forEach(el => {
+    el.style.viewTransitionName = ''
+    if (!el.getAttribute('style')) el.removeAttribute('style')
+    delete el.dataset.vtNamed
+  })
+  pages.set(currentPath, Promise.resolve(snapshot(document, pristine)))
+
+  const load = url => {
+    const path = pathOf(url)
+    if (!pages.has(path)) {
+      const page = fetch(path, { credentials: 'same-origin' })
+        .then(res => { if (!res.ok) throw new Error(res.status); return res.text() })
+        .then(text => {
+          const doc = new DOMParser().parseFromString(text, 'text/html')
+          const m = doc.querySelector(MAIN)
+          if (!m) throw new Error('no main')
+          return snapshot(doc, m)
+        })
+      page.catch(() => pages.delete(path)) // retry next time
+      pages.set(path, page)
+    }
+    return pages.get(path)
+  }
+
+  // A link this script handles: same origin, another .html page, opened in this tab
+  const eligible = a => {
+    if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return null
+    const url = new URL(a.href, location.href)
+    if (url.origin !== location.origin) return null
+    if (!/(\.html|\/)$/.test(url.pathname)) return null
+    if (url.pathname === currentPath) return null // same page (e.g. ?image=N), left to its own script
+    return url.href
+  }
+
+  // ---- Positions -----------------------------------------------------------
+  // Each history entry gets a key; leaving an entry saves its page scroll and carousel
+  // offsets under that key, and coming back to it (back/forward) restores them.
+  // Closing a page (X, breadcrumb) back to the page it was opened from restores that
+  // page's position too, so you land where you were in the gallery.
+  const scroller = document.querySelector('.app-body') ?? document.scrollingElement
+  const positions = new Map()
+  const newKey = () => Math.random().toString(36).slice(2)
+  let entryKey = history.state?.key ?? newKey()
+  let previous = null // the entry last left: { path, key }
+  history.replaceState({ ...history.state, key: entryKey }, '')
+
+  const tracks = () => [...main.querySelectorAll('[data-carousel-track]')]
+  const savePosition = () => positions.set(entryKey, {
+    top: scroller.scrollTop,
+    tracks: tracks().map(t => t.scrollLeft),
+  })
+  const restorePosition = saved => {
+    scroller.scrollTo({ top: saved?.top ?? 0, behavior: 'instant' })
+    if (saved) tracks().forEach((t, i) => t.scrollTo({ left: saved.tracks[i] ?? 0, behavior: 'instant' }))
+  }
+
+  // ---- Swapping ------------------------------------------------------------
+  // The card in the content of page `base` that links to `path`. Hrefs resolve against
+  // that page, not location: on back/forward the address bar has already changed.
+  const cardFor = (path, base) => [...main.querySelectorAll(CARD_SELECTOR)]
+    .find(a => new URL(a.getAttribute('href'), new URL(base, location.href)).pathname === path)
+  let latest = 0
+
+  async function navigate(url, { push }) {
+    const token = ++latest
+    let page
+    try {
+      page = await load(url)
+    } catch {
+      return push ? location.assign(url) : location.reload()
+    }
+    if (token !== latest) return // a newer navigation started meanwhile
+    if (page.section !== section) return push ? location.assign(url) : location.reload()
+
+    const fromPath = currentPath
+    const toPath = pathOf(url)
+    let saved = null
+    if (push) {
+      savePosition()
+      if (previous?.path === toPath) saved = positions.get(previous.key)
+      previous = { path: fromPath, key: entryKey }
+      entryKey = newKey()
+    } else {
+      saved = positions.get(entryKey)
+    }
+
+    let toCard = null
+    const update = () => {
+      content.abort()
+      content = new AbortController()
+      if (push) history.pushState({ key: entryKey }, '', url)
+      currentPath = toPath
+      document.title = page.title
+      main.innerHTML = page.html
+      setups.forEach(setup => setup(main, content.signal))
+      restorePosition(saved)
+      // Closing a detail page: the card it was opened from takes the morph name
+      toCard = cardFor(fromPath, toPath) ?? null
+      if (toCard) toCard.style.viewTransitionName = VT_NAME
+    }
+    const settle = () => {
+      if (toCard) toCard.style.viewTransitionName = ''
+      ;(toCard ?? main).focus({ preventScroll: true })
+    }
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!document.startViewTransition || reduced) {
+      update()
+      return settle()
+    }
+    // Opening a detail page: the clicked card takes the morph name
+    const fromCard = cardFor(toPath, fromPath)
+    if (fromCard) fromCard.style.viewTransitionName = VT_NAME
+    const transition = document.startViewTransition(update)
+    transition.finished.finally(() => {
+      if (fromCard) fromCard.style.viewTransitionName = ''
+      settle()
+    })
+  }
+
+  // ---- Events --------------------------------------------------------------
+  document.addEventListener('click', event => {
+    // Other scripts (nav animation, image viewer) cancel the clicks they handle
+    if (event.defaultPrevented || event.button !== 0) return
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    const url = eligible(event.target.closest('a[href]'))
+    if (!url) return
+    event.preventDefault()
+    navigate(url, { push: true })
+  })
+
+  // Start fetching as soon as a link is pointed at or focused, before the click
+  const warm = event => {
+    const url = eligible(event.target.closest?.('a[href]'))
+    if (url) load(url).catch(() => {})
+  }
+  document.addEventListener('pointerover', warm, { passive: true })
+  document.addEventListener('pointerdown', warm, { passive: true })
+  document.addEventListener('focusin', warm)
+
+  window.addEventListener('popstate', event => {
+    if (pathOf(location.href) === currentPath) {
+      // Same page (e.g. the image viewer's ?image=N entries): just track the entry
+      entryKey = event.state?.key ?? entryKey
+      return
+    }
+    savePosition()
+    previous = { path: currentPath, key: entryKey }
+    entryKey = event.state?.key ?? newKey()
+    navigate(location.href, { push: false })
+  })
+})()

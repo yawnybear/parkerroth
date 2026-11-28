@@ -6,10 +6,11 @@
 // The URL is kept in sync, so back/forward and shared links work (without JS the link
 // reloads to the same page). Changes morph the image between its container and the
 // viewer with a same-document view transition where supported.
-;(() => {
+// Runs again whenever soft-navigation.js swaps in new page content.
+PageContent.onLoad((main, signal) => {
   const VT_NAME = 'project-image'
-  const body = document.querySelector('.project-detail__body')
-  const crumbs = document.querySelector('.project-detail .breadcrumbs')
+  const body = main.querySelector('.project-detail__body')
+  const crumbs = main.querySelector('.project-detail .breadcrumbs')
   if (!body || !crumbs) return
 
   const sources = [...body.querySelectorAll('[data-image-index]')]
@@ -108,7 +109,7 @@
 
   function go(n) {
     if (n === current) return
-    history.pushState({ image: n }, '', n === null ? projectHref : `?image=${n}`)
+    history.pushState({ ...history.state, image: n }, '', n === null ? projectHref : `?image=${n}`)
     transitionTo(n)
   }
 
@@ -118,7 +119,7 @@
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
     event.preventDefault()
     go(Number(link.dataset.imageIndex))
-  })
+  }, { signal })
 
   // Step back out to the project via its crumb (only while an image is open).
   // The category crumb and the X are normal links: the X always closes the whole page.
@@ -129,12 +130,14 @@
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
     event.preventDefault()
     go(null)
-  })
+  }, { signal })
 
-  // Back / forward
-  window.addEventListener('popstate', () => transitionTo(imageFromUrl()))
+  // Back / forward between this project's images (other pages are soft-navigation.js's)
+  window.addEventListener('popstate', () => {
+    if ((location.pathname.split('/').pop() || 'index.html') === projectHref) transitionTo(imageFromUrl())
+  }, { signal })
 
   // Deep link (?image=N) on load: show it straight away, no transition
   const initial = imageFromUrl()
   if (initial !== null) render(initial)
-})()
+})

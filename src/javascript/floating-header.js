@@ -1,5 +1,6 @@
 // Adds content-header--floating to a sticky header while it is stuck to the top of its
 // scroll container, so it can render as a floating bar (see content-header.css).
+// Runs again whenever soft-navigation.js swaps in new page content.
 const STUCK_TOLERANCE = 1
 
 function scrollParent(el) {
@@ -10,7 +11,7 @@ function scrollParent(el) {
   return document.scrollingElement
 }
 
-function setupFloatingHeader(header) {
+function setupFloatingHeader(header, signal) {
   const scroller = scrollParent(header)
   const target = scroller === document.scrollingElement ? window : scroller
 
@@ -22,9 +23,11 @@ function setupFloatingHeader(header) {
     header.classList.toggle('content-header--floating', stuck)
   }
 
-  target.addEventListener('scroll', update, { passive: true })
-  window.addEventListener('resize', update)
+  target.addEventListener('scroll', update, { passive: true, signal })
+  window.addEventListener('resize', update, { signal })
   update()
 }
 
-document.querySelectorAll('[data-floating-header]').forEach(setupFloatingHeader)
+PageContent.onLoad((main, signal) => {
+  main.querySelectorAll('[data-floating-header]').forEach(header => setupFloatingHeader(header, signal))
+})

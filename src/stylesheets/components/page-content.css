@@ -25,5 +25,10 @@
     min-inline-size: 0;
     flex-direction: column;
     gap: var(--op-space-large);
+
+    /* Takes focus after soft-navigation.js swaps the page in; no ring for that */
+    &:focus {
+      outline: none;
+    }
   }
 }

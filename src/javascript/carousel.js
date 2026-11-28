@@ -1,9 +1,10 @@
 // Wires prev/next buttons to each [data-carousel] row and disables them at the ends.
 // Rows whose cards all fit get no controls: .carousel--scrollable (which reveals
 // .carousel__controls, see carousel.css) is only set while the row overflows.
+// Runs again whenever soft-navigation.js swaps in new page content.
 const SCROLL_TOLERANCE = 2
 
-function setupCarousel(carousel) {
+function setupCarousel(carousel, signal) {
   const track = carousel.querySelector('[data-carousel-track]')
   const prev = carousel.querySelector('[data-carousel-prev]')
   const next = carousel.querySelector('[data-carousel-next]')
@@ -22,11 +23,15 @@ function setupCarousel(carousel) {
     return item ? item.getBoundingClientRect().width + gap : track.clientWidth
   }
 
-  prev.addEventListener('click', () => track.scrollBy({ left: -step() }))
-  next.addEventListener('click', () => track.scrollBy({ left: step() }))
-  track.addEventListener('scroll', update, { passive: true })
-  new ResizeObserver(update).observe(track)
+  prev.addEventListener('click', () => track.scrollBy({ left: -step() }), { signal })
+  next.addEventListener('click', () => track.scrollBy({ left: step() }), { signal })
+  track.addEventListener('scroll', update, { passive: true, signal })
+  const resize = new ResizeObserver(update)
+  resize.observe(track)
+  signal.addEventListener('abort', () => resize.disconnect())
   update()
 }
 
-document.querySelectorAll('[data-carousel]').forEach(setupCarousel)
+PageContent.onLoad((main, signal) => {
+  main.querySelectorAll('[data-carousel]').forEach(carousel => setupCarousel(carousel, signal))
+})

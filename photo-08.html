@@ -27,9 +27,12 @@
   <link rel="stylesheet" href="src/stylesheets/page-transitions.css">
   <link rel="expect" href="#page-end" blocking="render">
   <script src="src/javascript/page-transitions.js"></script>
+  <script src="src/javascript/soft-navigation.js" defer></script>
   <script src="src/javascript/nav-select.js" defer></script>
+  <script src="src/javascript/carousel.js" defer></script>
   <script src="src/javascript/floating-header.js" defer></script>
-  <script type="speculationrules">{"prerender":[{"urls":["photo.html"],"eagerness":"eager"},{"where":{"selector_matches":"a.card, a.media-grid__link[href$=\".html\"], a.nav-item"},"eagerness":"moderate"}]}</script>
+  <script src="src/javascript/image-viewer.js" defer></script>
+  <script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a.nav-item"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
   <div class="app-with-sidebar">

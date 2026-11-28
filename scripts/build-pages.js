@@ -99,20 +99,17 @@ const siteFooter = `<footer class="site-footer page-content__footer">
   </div>
 </footer>`
 
-// Speculation rules (Chrome/Edge; ignored elsewhere): prerender the pages you're likely
-// to open next, so navigating doesn't wait on the network and the view transition can
-// start immediately. A detail page eagerly prerenders the listing its X returns to;
-// cards, photo tiles and nav items prerender on hover.
-const speculationRules = main => {
-  const closeHref = main.match(/<a class="btn" href="([^"]+)" aria-label="Close">/)?.[1]
-  const rules = { prerender: [] }
-  if (closeHref) rules.prerender.push({ urls: [closeHref], eagerness: 'eager' })
-  rules.prerender.push({
-    where: { selector_matches: 'a.card, a.media-grid__link[href$=".html"], a.nav-item' },
-    eagerness: 'moderate',
-  })
-  return `  <script type="speculationrules">${JSON.stringify(rules)}</script>\n`
-}
+// Speculation rules (Chrome/Edge; ignored elsewhere): prerender nav items on hover, so
+// switching sections (a full page load) doesn't wait on the network and the view
+// transition can start immediately. Cards, photo tiles, the X and breadcrumbs don't
+// need it: soft-navigation.js swaps those pages in without a page load.
+const speculationRules = `  <script type="speculationrules">${JSON.stringify({
+  prerender: [{ where: { selector_matches: 'a.nav-item' }, eagerness: 'moderate' }],
+})}</script>\n`
+
+// Behaviour scripts, in order. Every page loads all of them, because soft-navigation.js
+// can swap in any page's content; it goes first so the others can register with it.
+const SCRIPTS = ['soft-navigation', 'nav-select', 'carousel', 'floating-header', 'image-viewer']
 
 // Stylesheets in cascade order. Each is its own <link>, so the browser fetches them in
 // parallel (CSS @import would chain the requests and delay every page change).
@@ -130,7 +127,6 @@ const STYLESHEETS = [
   'src/stylesheets/page-transitions.css',
 ]
 
-// Each behaviour script is loaded only on pages that use it
 const page = ({ title, active, main }) => `<!doctype html>
 <html lang="en">
 <head>
@@ -143,8 +139,8 @@ const page = ({ title, active, main }) => `<!doctype html>
 ${STYLESHEETS.map(href => `  <link rel="stylesheet" href="${href}">`).join('\n')}
   <link rel="expect" href="#page-end" blocking="render">
   <script src="src/javascript/page-transitions.js"></script>
-  <script src="src/javascript/nav-select.js" defer></script>
-${main.includes('data-carousel') ? '  <script src="src/javascript/carousel.js" defer></script>\n' : ''}${main.includes('data-floating-header') ? '  <script src="src/javascript/floating-header.js" defer></script>\n' : ''}${main.includes('data-image-index') ? '  <script src="src/javascript/image-viewer.js" defer></script>\n' : ''}${speculationRules(main)}</head>
+${SCRIPTS.map(name => `  <script src="src/javascript/${name}.js" defer></script>`).join('\n')}
+${speculationRules}</head>
 <body>
   <div class="app-with-sidebar">
 ${indent(sidePanel(active), 4)}
