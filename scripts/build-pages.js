@@ -99,20 +99,17 @@ const siteFooter = `<footer class="site-footer page-content__footer">
   </div>
 </footer>`
 
-// Speculation rules (Chrome/Edge; ignored elsewhere): prerender the pages you're likely
-// to open next, so navigating doesn't wait on the network and the view transition can
-// start immediately. A detail page eagerly prerenders the listing its X returns to;
-// cards, photo tiles and nav items prerender on hover.
-const speculationRules = main => {
-  const closeHref = main.match(/<a class="btn" href="([^"]+)" aria-label="Close">/)?.[1]
-  const rules = { prerender: [] }
-  if (closeHref) rules.prerender.push({ urls: [closeHref], eagerness: 'eager' })
-  rules.prerender.push({
-    where: { selector_matches: 'a.card, a.media-grid__link[href$=".html"], a.nav-item' },
-    eagerness: 'moderate',
-  })
-  return `  <script type="speculationrules">${JSON.stringify(rules)}</script>\n`
-}
+// Speculation rules (Chrome/Edge; ignored elsewhere): prerender nav items on hover, so
+// switching sections (a full page load) doesn't wait on the network and the view
+// transition can start immediately. Cards, photo tiles, the X and breadcrumbs don't
+// need it: soft-navigation.js swaps those pages in without a page load.
+const speculationRules = `  <script type="speculationrules">${JSON.stringify({
+  prerender: [{ where: { selector_matches: 'a.nav-item' }, eagerness: 'moderate' }],
+})}</script>\n`
+
+// Behaviour scripts, in order. Every page loads all of them, because soft-navigation.js
+// can swap in any page's content; it goes first so the others can register with it.
+const SCRIPTS = ['soft-navigation', 'nav-select', 'carousel', 'floating-header', 'image-viewer']
 
 // Stylesheets in cascade order. Each is its own <link>, so the browser fetches them in
 // parallel (CSS @import would chain the requests and delay every page change).
@@ -130,21 +127,26 @@ const STYLESHEETS = [
   'src/stylesheets/page-transitions.css',
 ]
 
-// Each behaviour script is loaded only on pages that use it
+// Browser tab text: the site, then the section, then the project on detail pages
+// ("Parker Roth / Design", "Parker Roth / Design / Project")
+const SITE_TITLE = 'Parker Roth'
+const sectionTitle = key => [SITE_TITLE, NAV.find(item => item.key === key).label].join(' / ')
+
 const page = ({ title, active, main }) => `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${title}</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap">
 ${STYLESHEETS.map(href => `  <link rel="stylesheet" href="${href}">`).join('\n')}
   <link rel="expect" href="#page-end" blocking="render">
   <script src="src/javascript/page-transitions.js"></script>
-  <script src="src/javascript/nav-select.js" defer></script>
-${main.includes('data-carousel') ? '  <script src="src/javascript/carousel.js" defer></script>\n' : ''}${main.includes('data-floating-header') ? '  <script src="src/javascript/floating-header.js" defer></script>\n' : ''}${main.includes('data-image-index') ? '  <script src="src/javascript/image-viewer.js" defer></script>\n' : ''}${speculationRules(main)}</head>
+${SCRIPTS.map(name => `  <script src="src/javascript/${name}.js" defer></script>`).join('\n')}
+${speculationRules}</head>
 <body>
   <div class="app-with-sidebar">
 ${indent(sidePanel(active), 4)}
@@ -252,19 +254,19 @@ const photo = CATEGORIES.find(c => c.key === 'photo')
 
 const pages = {
   'index.html': page({
-    title: 'Design — Parker Douglas Roth',
+    title: sectionTitle('design'),
     active: 'design',
     main: rowsFor('index.html').map(carousel).join('\n'),
   }),
 
   'video.html': page({
-    title: 'Video — Parker Douglas Roth',
+    title: sectionTitle('video'),
     active: 'video',
     main: rowsFor('video.html').map(carousel).join('\n'),
   }),
 
   'photo.html': page({
-    title: 'Photo — Parker Douglas Roth',
+    title: sectionTitle('photo'),
     active: 'photo',
     main: `<header class="content-header content-header--sticky" data-floating-header>
   <nav class="breadcrumbs" aria-label="Section">
@@ -280,7 +282,7 @@ ${items(photo).map(i => `  <li><a class="media-grid__link" href="${detailHref(ph
 for (const category of CATEGORIES) {
   for (const i of items(category)) {
     pages[detailHref(category, i)] = page({
-      title: `${TITLE} — Parker Douglas Roth`,
+      title: `${sectionTitle(category.nav)} / ${TITLE}`,
       active: category.nav,
       main: detail({
         trail: [{ label: category.label, href: category.page }, { label: TITLE }],
