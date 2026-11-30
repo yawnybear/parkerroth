@@ -29,26 +29,32 @@ const mediaIcon = type => {
   return `<span class="media-icon media-icon--${type}" aria-hidden="true"><img class="media-icon__image" src="assets/icons/${src}" width="${w}" height="${h}" alt=""></span>`
 }
 
-const sidePanel = active => `<aside class="side-panel">
-  <div class="side-panel__body">
-    <a class="brand" href="index.html">
-      <span class="brand__line">Parker</span>
-      <span class="brand__line">Douglas</span>
-      <span class="brand__line">Roth</span>
-    </a>
+// The site's one header: a sidebar on desktop; on mobile a pinned bar whose button opens
+// __menu (description + nav), a native popover (side-panel.css, menu.js)
+const sidePanel = active => `<header class="side-panel">
+  <a class="brand side-panel__brand" href="index.html">
+    <span class="brand__line">Parker</span>
+    <span class="brand__line">Douglas</span>
+    <span class="brand__line">Roth</span>
+  </a>
+  <button class="btn side-panel__toggle" type="button" popovertarget="site-menu" aria-label="Menu">
+    <span class="side-panel__icon side-panel__icon--open" aria-hidden="true">☰</span>
+    <span class="side-panel__icon side-panel__icon--close" aria-hidden="true">X</span>
+  </button>
+  <div class="side-panel__menu" id="site-menu" popover>
     <p class="side-panel__intro">Crafting thoughtful design, documenting authentic moments, and sharing stories in everything I do.</p>
-  </div>
-  <nav class="side-panel__footer" aria-label="Primary">
+    <nav class="side-panel__footer" aria-label="Primary">
 ${NAV.map(item => {
   const isActive = item.key === active
-  return `    <a class="nav-item nav-item--${item.icon}${isActive ? ' nav-item--active' : ''}" href="${item.href}"${isActive ? ' aria-current="page"' : ''}>
-      <svg class="nav-item__outline" aria-hidden="true" focusable="false"><rect class="nav-item__outline-path"/></svg>
-      ${mediaIcon(item.icon)}
-      <span class="nav-item__label">${item.label}</span>
-    </a>`
+  return `      <a class="nav-item nav-item--${item.icon}${isActive ? ' nav-item--active' : ''}" href="${item.href}"${isActive ? ' aria-current="page"' : ''}>
+        <svg class="nav-item__outline" aria-hidden="true" focusable="false"><rect class="nav-item__outline-path"/></svg>
+        ${mediaIcon(item.icon)}
+        <span class="nav-item__label">${item.label}</span>
+      </a>`
 }).join('\n')}
-  </nav>
-</aside>`
+    </nav>
+  </div>
+</header>`
 
 const tags = () => `<ul class="card__tags">
   <li class="tag">Tag 1</li>
@@ -109,7 +115,7 @@ const speculationRules = `  <script type="speculationrules">${JSON.stringify({
 
 // Behaviour scripts, in order. Every page loads all of them, because soft-navigation.js
 // can swap in any page's content; it goes first so the others can register with it.
-const SCRIPTS = ['soft-navigation', 'nav-select', 'carousel', 'floating-header', 'image-viewer']
+const SCRIPTS = ['soft-navigation', 'nav-select', 'menu', 'carousel', 'floating-header', 'image-viewer']
 
 // Stylesheets in cascade order. Each is its own <link>, so the browser fetches them in
 // parallel (CSS @import would chain the requests and delay every page change).

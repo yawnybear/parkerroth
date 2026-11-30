@@ -1,10 +1,28 @@
 /*
-  Overrides the Optics `.side-panel` base.
-  Figma: "side-panel" — brand + intro in __body, nav items in __footer.
-  Adds .side-panel__intro for the bio copy.
-  Shares the page background; a neutral stroke on the inline end divides it from the
-  content (Figma used a neutral fill, which hid the stroke).
+  Overrides the Optics `.side-panel` base: the site's one header, at every width.
+  Figma: "side-panel" — wordmark, then __menu: the description (__intro) at its top and
+  the nav items (__footer) at its bottom. Shares the page background; a neutral stroke
+  divides it from the content.
+
+  Desktop: a sidebar, with the description right under the wordmark.
+
+  Mobile (≤768px), Figma "side-panel" on iPhone: a bar pinned above the scrolling page,
+  holding the wordmark and the menu button. __menu is a native popover (popovertarget
+  on __toggle) filling the screen below the bar, in the same layout. Opening drops the
+  description and nav items into place one after another; closing reverses that, faster
+  and over a shorter distance, while the discrete display/overlay transitions keep the
+  menu up. Browsers without those transitions close it at once. See also src/javascript/menu.js.
 */
+
+/* Mobile: the bar sits above .app-body, which is the only thing that scrolls */
+.app-with-sidebar {
+  @media (width <= 768px) {
+    block-size: var(--pr-app-height);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+}
+
 .side-panel {
   --_op-side-panel-width: 27rem;
 
@@ -12,12 +30,35 @@
   border-inline-end: var(--op-border-width-large) solid var(--pr-color-neutral);
   background-color: var(--op-color-background);
   color: var(--pr-color-text);
+  gap: var(--op-space-large);
 
-  .side-panel__body {
+  .side-panel__brand {
+    align-self: flex-start;
+    margin-inline: var(--op-space-small);
+  }
+
+  /* Mobile only */
+  .side-panel__toggle,
+  .side-panel__icon--close {
+    display: none;
+  }
+
+  /* Shown at every width; also resets the browser's default popover box */
+  .side-panel__menu {
+    position: static;
     display: flex;
+    overflow: visible;
+    flex: 1 0 auto;
     flex-direction: column;
-    padding-inline: var(--op-space-small);
+    justify-content: space-between;
+    padding: 0;
+    border: 0;
+    margin: 0;
+    background-color: transparent;
+    block-size: auto;
+    color: inherit;
     gap: var(--op-space-large);
+    inline-size: auto;
   }
 
   .side-panel__intro {
@@ -25,11 +66,125 @@
     color: var(--pr-color-text-alt);
     font-size: var(--op-font-small);
     line-height: normal;
+    padding-inline: var(--op-space-small); /* lines up with the wordmark */
   }
 
   .side-panel__footer {
     display: flex;
     flex-direction: column;
     gap: var(--op-space-2x-small);
+  }
+
+  @media (width <= 768px) {
+    position: relative;
+    z-index: var(--op-z-index-header);
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--op-space-large);
+    border-block-end: var(--op-border-width) solid var(--pr-color-neutral);
+    border-inline-end: 0;
+    block-size: var(--pr-site-bar-height);
+    inline-size: 100%;
+    min-inline-size: 0;
+
+    .side-panel__brand {
+      align-self: auto;
+      margin: 0;
+    }
+
+    /* Square, so swapping the icon never moves it */
+    .side-panel__toggle {
+      display: inline-flex;
+      padding-inline: 0;
+      inline-size: var(--pr-button-height-medium);
+    }
+
+    &:has(.side-panel__menu:popover-open) {
+      .side-panel__icon--open {
+        display: none;
+      }
+
+      .side-panel__icon--close {
+        display: inline;
+      }
+    }
+
+    .side-panel__menu {
+      position: fixed;
+      overflow: hidden auto;
+      padding: var(--op-space-large);
+      background-color: var(--op-color-background);
+      inset: var(--pr-site-bar-height) 0 0;
+      overscroll-behavior: contain;
+
+      &:not(:popover-open) {
+        display: none;
+        pointer-events: none;
+      }
+    }
+
+    .side-panel__intro {
+      font-size: var(--op-font-medium);
+      padding-inline: 0;
+    }
+
+    /*
+      Uses `translate`, not `transform`, so it doesn't compete with the nav item's hover
+      scale; fills backwards only, so nothing lingers once an item has landed.
+    */
+    @media (prefers-reduced-motion: no-preference) {
+      .side-panel__menu {
+        /* The closing animation's total: 140ms + 60ms of delay */
+        transition:
+          display 200ms allow-discrete,
+          overlay 200ms allow-discrete;
+      }
+
+      .side-panel__menu:popover-open :is(.side-panel__intro, .nav-item) {
+        animation: side-panel-item-drop 320ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+
+        /* The description lands with the first item */
+        &.nav-item:nth-child(2) {
+          animation-delay: 60ms;
+        }
+
+        &.nav-item:nth-child(3) {
+          animation-delay: 120ms;
+        }
+
+        &.nav-item:nth-child(n + 4) {
+          animation-delay: 180ms;
+        }
+      }
+
+      /* Last item leaves first; the easing is the opening one reversed */
+      .side-panel__menu:not(:popover-open) :is(.side-panel__intro, .nav-item) {
+        animation: side-panel-item-lift 140ms cubic-bezier(0.8, 0, 0.8, 0.2) forwards;
+
+        &.nav-item:nth-last-child(2) {
+          animation-delay: 30ms;
+        }
+
+        &.side-panel__intro,
+        &.nav-item:nth-last-child(n + 3) {
+          animation-delay: 60ms;
+        }
+      }
+    }
+  }
+}
+
+@keyframes side-panel-item-drop {
+  from {
+    opacity: 0;
+    translate: 0 -2.4rem;
+  }
+}
+
+@keyframes side-panel-item-lift {
+  to {
+    opacity: 0;
+    translate: 0 -0.8rem;
   }
 }

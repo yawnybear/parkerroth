@@ -101,6 +101,12 @@
     }
   }
 
+  /* Figma mobile "side-panel": full-width items with larger labels and icon gap */
+  @media (width <= 768px) {
+    font-size: var(--op-font-x-large);
+    gap: var(--op-space-small);
+  }
+
   &.nav-item--design {
     --_nav-item-accent-color: var(--pr-color-blue);
   }

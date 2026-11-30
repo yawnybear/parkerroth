@@ -40,10 +40,16 @@
   /* Vertical page padding (page-content top/bottom; the footer mirrors it above its content) */
   --pr-page-padding-block: var(--op-space-3x-large);
 
-  /* Medium button height */
+  /* Medium button height; the mobile wordmark and site bar are sized to match it */
   --pr-button-height-medium: 4.8rem;
 
+  /* Height of .app-with-sidebar, and of the bar above the page's scroll area (mobile only) */
+  --pr-app-height: 100vh;
+  --pr-site-bar-height: 0rem;
+
   @media (width <= 768px) {
+    --pr-app-height: 100dvh; /* 100vh runs under mobile browser bars, so the page would scroll too */
+    --pr-site-bar-height: calc(var(--pr-button-height-medium) + var(--op-space-large) * 2 + var(--op-border-width));
     --pr-page-gutter: var(--op-space-large);
     --pr-page-padding-block: var(--op-space-large);
   }

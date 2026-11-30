@@ -20,6 +20,11 @@
   view-transition-name: side-panel;
 }
 
+/* On mobile it is a bar over the page's scroll area, so morphs pass beneath it */
+::view-transition-group(side-panel) {
+  z-index: 2;
+}
+
 /*
   The detail page's (floating) breadcrumb bar gets its own group, kept above the
   morphing body panel, so the panel never passes over it mid-transition.
