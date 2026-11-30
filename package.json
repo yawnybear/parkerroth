@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Parker Roth site components (BEM + Optics)",
   "scripts": {
+    "images": "node scripts/build-images.js",
     "build": "node scripts/build-pages.js"
   },
   "repository": {

@@ -1,1 +1,7 @@
 node_modules/
+.DS_Store
+# Original photos and video stills (1.9 GB); the site uses the copies in assets/images (npm run images)
+assets/photos/
+assets/videos/
+# The web copies are photos too; only their list (photos.json) is in git
+assets/images/**/*.webp
