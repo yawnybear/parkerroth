@@ -42,7 +42,7 @@ const sidePanel = active => `<header class="side-panel">
     <span class="side-panel__icon side-panel__icon--close" aria-hidden="true">X</span>
   </button>
   <div class="side-panel__menu" id="site-menu" popover>
-    <p class="side-panel__intro">Crafting thoughtful design, documenting authentic moments, and sharing stories in everything I do.</p>
+    <p class="side-panel__intro side-panel__intro--muted">Crafting thoughtful design, documenting authentic moments, and sharing stories in everything I do.</p>
     <nav class="side-panel__footer" aria-label="Primary">
 ${NAV.map(item => {
   const isActive = item.key === active
