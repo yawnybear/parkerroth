@@ -35,6 +35,8 @@
   <script src="src/javascript/carousel.js" defer></script>
   <script src="src/javascript/floating-header.js" defer></script>
   <script src="src/javascript/image-viewer.js" defer></script>
+  <script src="src/javascript/page-stepper.js" defer></script>
+  <script src="src/javascript/keyboard.js" defer></script>
   <script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a.nav-item"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
@@ -78,10 +80,14 @@
               <nav class="breadcrumbs" aria-label="Breadcrumb">
                 <a class="breadcrumbs__link" href="photo.html">Film</a>
                 <span class="breadcrumbs__separator" aria-hidden="true">/</span>
-                <span class="breadcrumbs__text" aria-current="page">Photo 9</span>
+                <span class="breadcrumbs__text" aria-current="page">9</span>
               </nav>
               <div class="content-header__aside">
-                <a class="btn" href="photo.html" aria-label="Close">X</a>
+                <div class="project-detail__steppers" role="group" aria-label="Gallery">
+                  <a class="btn" href="photo-08.html" data-page-step="prev" data-preload="assets/images/film/001141910027.webp" aria-label="Previous photo"><span class="project-detail__step-icon" aria-hidden="true">&lt;</span></a>
+                  <a class="btn" href="photo-10.html" data-page-step="next" data-preload="assets/images/film/001185470023.webp" aria-label="Next photo"><span class="project-detail__step-icon" aria-hidden="true">&gt;</span></a>
+                </div>
+                <a class="btn" href="photo.html" data-close aria-label="Close">X</a>
               </div>
             </header>
             <div class="project-detail__body project-detail__body--image-only">

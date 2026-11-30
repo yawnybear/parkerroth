@@ -1,11 +1,14 @@
 // Opens a project's images in place (see .project-detail__viewer in project-detail.css).
 //
 // Every grid image in a detail page is a link to "?image=N". Opening one replaces the
-// body's content with that image and adds a breadcrumb level ("Product / Project /
-// Image 2"); the project crumb steps back out, while the X always closes the whole page.
+// body's content with that image and adds a breadcrumb level, its number ("Product /
+// Project / 2"); the project crumb and the X step back out to the project.
 // The URL is kept in sync, so back/forward and shared links work (without JS the link
 // reloads to the same page). Changes morph the image between its container and the
 // viewer with a same-document view transition where supported.
+// While an image is open, the previous / next buttons beside the X step through the
+// project's images. A step takes the open image's place in the history (Back still
+// returns to the project) and swaps without a morph, so it can be pressed repeatedly.
 // Runs again whenever soft-navigation.js swaps in new page content.
 PageContent.onLoad((main, signal) => {
   const VT_NAME = 'project-image'
@@ -16,6 +19,10 @@ PageContent.onLoad((main, signal) => {
   const sources = [...body.querySelectorAll('[data-image-index]')]
   if (!sources.length) return
 
+  const stepperGroup = main.querySelector('[data-image-steppers]')
+  const steppers = [...main.querySelectorAll('[data-image-step]')]
+  const closeLink = main.querySelector('[data-close]')
+  const closeHref = closeLink?.getAttribute('href')
   const projectCrumbs = crumbs.innerHTML
   const projectTitle = crumbs.querySelector('[aria-current]')?.textContent.trim() ?? document.title
   const projectHref = location.pathname.split('/').pop() || 'index.html'
@@ -33,8 +40,34 @@ PageContent.onLoad((main, signal) => {
   const sourceFor = n => sources.find(s => Number(s.dataset.imageIndex) === n)
   const containerOf = link => link.firstElementChild ?? link
 
+  // The image a stepper leads to, or undefined at either end
+  const neighbour = (n, step) => {
+    const i = sources.findIndex(s => Number(s.dataset.imageIndex) === n)
+    return sources[i + (step === 'next' ? 1 : -1)]
+  }
+
+  function updateSteppers(n) {
+    const focused = document.activeElement
+    if (stepperGroup) stepperGroup.hidden = n === null
+    steppers.forEach(button => {
+      const to = n === null ? null : neighbour(n, button.dataset.imageStep)
+      button.disabled = !to
+      if (to?.dataset.imageSrc) new Image().src = to.dataset.imageSrc // ready for the next press
+    })
+    // The focused button reached its end: keep focus in the pair
+    if (focused?.disabled && steppers.includes(focused)) steppers.find(b => !b.disabled)?.focus({ preventScroll: true })
+  }
+
+  // The X closes the open image; with none open, it closes the project
+  function updateClose(n) {
+    closeLink?.setAttribute('href', n === null ? closeHref : projectHref)
+    closeLink?.setAttribute('aria-label', n === null ? 'Close' : 'Close image')
+  }
+
   function render(n) {
     const wasOpen = current !== null
+    updateSteppers(n)
+    updateClose(n)
     viewer?.remove()
     viewer = null
     current = n
@@ -48,19 +81,35 @@ PageContent.onLoad((main, signal) => {
 
     if (!wasOpen) projectScroll = scroller.scrollTop
 
+    // Lay the content out again to measure the container (hidden while an image is open)
+    body.classList.remove('project-detail__body--viewing')
     const source = containerOf(sourceFor(n))
     const box = source.getBoundingClientRect()
-    const ratio = box.width && box.height ? box.width / box.height : 1
+    // A photo opens at its own shape; a placeholder at its container's
+    const { imageSrc, imageRatio } = sourceFor(n).dataset
+    const ratio = Number(imageRatio) || (box.width && box.height ? box.width / box.height : 1)
 
     viewer = document.createElement('div')
     viewer.className = 'project-detail__viewer'
     const image = document.createElement('div')
     image.className = 'project-detail__viewer-image'
+    image.classList.toggle('project-detail__viewer-image--portrait', ratio < 1)
     image.style.setProperty('--_project-detail-viewer-ratio', ratio.toFixed(4))
     image.setAttribute('role', 'img')
     image.setAttribute('aria-label', `${projectTitle}, image ${n}`)
     // Keep any real content (e.g. an image) from the source container
     image.append(...[...source.children].map(child => child.cloneNode(true)))
+    // The thumbnail shows until the large photo has loaded
+    const photo = imageSrc && image.querySelector('img')
+    if (photo) {
+      photo.className = 'project-detail__viewer-photo'
+      photo.loading = 'eager'
+      photo.decoding = 'sync' // painted before a transition captures it
+      const large = new Image()
+      large.src = imageSrc
+      if (large.complete) photo.src = imageSrc
+      else large.onload = () => { photo.src = imageSrc }
+    }
     viewer.append(image)
     body.append(viewer)
     body.classList.add('project-detail__body--viewing')
@@ -76,7 +125,7 @@ PageContent.onLoad((main, signal) => {
     projectCrumb.replaceWith(projectLink)
     crumbs.insertAdjacentHTML('beforeend', `
       <span class="breadcrumbs__separator" aria-hidden="true">/</span>
-      <span class="breadcrumbs__text" aria-current="page">Image ${n}</span>`)
+      <span class="breadcrumbs__text" aria-current="page">${n}</span>`)
     // Start the opened image at the top of the page so the header stays attached
     // (not floating) and the image begins right under it. This runs inside the view
     // transition, so the thumbnail morphs straight into place.
@@ -109,7 +158,7 @@ PageContent.onLoad((main, signal) => {
 
   function go(n) {
     if (n === current) return
-    history.pushState({ ...history.state, image: n }, '', n === null ? projectHref : `?image=${n}`)
+    history.pushState({ ...history.state, image: n, openedFromProject: n !== null }, '', n === null ? projectHref : `?image=${n}`)
     transitionTo(n)
   }
 
@@ -121,8 +170,29 @@ PageContent.onLoad((main, signal) => {
     go(Number(link.dataset.imageIndex))
   }, { signal })
 
+  // Step to the previous / next image
+  steppers.forEach(button => button.addEventListener('click', () => {
+    if (current === null) return
+    const to = neighbour(current, button.dataset.imageStep)
+    if (!to) return
+    const n = Number(to.dataset.imageIndex)
+    history.replaceState({ ...history.state, image: n }, '', `?image=${n}`)
+    render(n)
+  }, { signal }))
+
+  // Close the image with the X. Opened from the project, that is the history entry before
+  // it; opened directly (a shared link), the project takes the image's place.
+  closeLink?.addEventListener('click', event => {
+    if (current === null) return
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+    event.preventDefault()
+    if (history.state?.openedFromProject) return history.back()
+    history.replaceState({ ...history.state, image: null }, '', projectHref)
+    transitionTo(null)
+  }, { signal })
+
   // Step back out to the project via its crumb (only while an image is open).
-  // The category crumb and the X are normal links: the X always closes the whole page.
+  // The category crumb is a normal link.
   crumbs.addEventListener('click', event => {
     if (current === null) return
     const link = event.target.closest('a')

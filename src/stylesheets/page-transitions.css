@@ -62,6 +62,22 @@
   object-position: top left;
 }
 
+/*
+  An opened image: thumbnails are square and photos usually aren't, so both snapshots
+  cover the morphing box and are cropped by it, never stretched or letterboxed.
+*/
+::view-transition-group(project-image) {
+  overflow: clip;
+  border-radius: var(--pr-radius-m);
+}
+
+::view-transition-old(project-image),
+::view-transition-new(project-image) {
+  block-size: 100%;
+  inline-size: 100%;
+  object-fit: cover;
+}
+
 /* The selected item's contents fade out quickly; the page's fade in as the panel grows */
 ::view-transition-old(project-detail) {
   animation-duration: 160ms;

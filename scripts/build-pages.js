@@ -142,7 +142,7 @@ const speculationRules = `  <script type="speculationrules">${JSON.stringify({
 
 // Behaviour scripts, in order. Every page loads all of them, because soft-navigation.js
 // can swap in any page's content; it goes first so the others can register with it.
-const SCRIPTS = ['soft-navigation', 'nav-select', 'menu', 'carousel', 'floating-header', 'image-viewer']
+const SCRIPTS = ['soft-navigation', 'nav-select', 'menu', 'carousel', 'floating-header', 'image-viewer', 'page-stepper', 'keyboard']
 
 // Stylesheets in cascade order. Each is its own <link>, so the browser fetches them in
 // parallel (CSS @import would chain the requests and delay every page change).
@@ -201,21 +201,42 @@ ${indent(siteFooter, 8)}
 
 
 // Breadcrumb trail for a detail view: category, then the project
-// ("Product / Project"); deeper views add levels ("… / Image 2"). Each earlier
+// ("Product / Project"); deeper views add levels ("… / 2"). Each earlier
 // crumb links one step back; the last crumb is the current page.
 const breadcrumbTrail = trail => trail.map((crumb, i) => i === trail.length - 1
   ? `      <span class="breadcrumbs__text" aria-current="page">${crumb.label}</span>`
   : `      <a class="breadcrumbs__link" href="${crumb.href}">${crumb.label}</a>
       <span class="breadcrumbs__separator" aria-hidden="true">/</span>`).join('\n')
 
-const detail = ({ trail, closeHref, body, imageOnly = false }) => {
+// Previous / next buttons beside the X. The chevrons are the carousel's, turned.
+const STEPS = { prev: ['Previous', '&lt;'], next: ['Next', '&gt;'] }
+const stepIcon = glyph => `<span class="project-detail__step-icon" aria-hidden="true">${glyph}</span>`
+
+const stepperGroup = (buttons, attributes = '') => `<div class="project-detail__steppers" role="group" aria-label="Gallery"${attributes}>
+${buttons.map(button => `  ${button}`).join('\n')}
+</div>`
+
+// A project's images: image-viewer.js shows these while an image is open and wires them
+const imageSteppers = () => stepperGroup(Object.entries(STEPS).map(([step, [label, glyph]]) =>
+  `<button class="btn" type="button" data-image-step="${step}" aria-label="${label} image">${stepIcon(glyph)}</button>`), ' data-image-steppers hidden')
+
+// A gallery where each photo is its own page: links to its neighbours, disabled at the ends
+const pageSteppers = neighbours => stepperGroup(Object.entries(STEPS).map(([step, [label, glyph]]) => {
+  const to = neighbours[step]
+  return to
+    ? `<a class="btn" href="${to.href}" data-page-step="${step}" data-preload="${to.cover.large}" aria-label="${label} photo">${stepIcon(glyph)}</a>`
+    : `<button class="btn" type="button" data-page-step="${step}" aria-label="${label} photo" disabled>${stepIcon(glyph)}</button>`
+}))
+
+const detail = ({ trail, closeHref, body, neighbours, imageOnly = false }) => {
+  const steppers = neighbours ? pageSteppers(neighbours) : body.includes('data-image-index') ? imageSteppers() : ''
   return `<article class="project-detail">
   <header class="content-header content-header--sticky" data-floating-header>
     <nav class="breadcrumbs" aria-label="Breadcrumb">
 ${breadcrumbTrail(trail)}
     </nav>
     <div class="content-header__aside">
-      <a class="btn" href="${closeHref}" aria-label="Close">X</a>
+${steppers ? indent(steppers, 6) + '\n' : ''}      <a class="btn" href="${closeHref}" data-close aria-label="Close">X</a>
     </div>
   </header>
   <div class="project-detail__body${imageOnly ? ' project-detail__body--image-only' : ''}">
@@ -280,8 +301,8 @@ const documentaryProjects = Object.keys(PHOTOS).filter(folder => folder.startsWi
   return { name: NAMES[slug] ?? titleCase(slug), href: `photo-documentary-${slug}.html`, cover, photos }
 })
 
-// Film: every photo is its own page, numbered
-const filmProjects = PHOTOS.film.map((photo, i) => ({ name: `Photo ${i + 1}`, href: `photo-${pad(i + 1)}.html`, cover: photo }))
+// Film: every photo is its own page, numbered in the breadcrumb
+const filmProjects = PHOTOS.film.map((photo, i) => ({ name: `Photo ${i + 1}`, crumb: String(i + 1), href: `photo-${pad(i + 1)}.html`, cover: photo }))
 
 const placeholders = (key, count) =>
   Array.from({ length: count }, (_, i) => ({ name: TITLE, href: `${key}-${pad(i + 1)}.html` }))
@@ -338,15 +359,17 @@ const pages = {
 }
 
 for (const category of CATEGORIES) {
-  for (const project of projectsOf(category)) {
+  const projects = projectsOf(category)
+  for (const [i, project] of projects.entries()) {
     pages[project.href] = page({
       title: pageTitle(project.name),
       active: category.nav,
       main: detail({
-        trail: [{ label: category.label, href: category.page }, { label: project.name }],
+        trail: [{ label: category.label, href: category.page }, { label: project.crumb ?? project.name }],
         closeHref: category.page,
         body: category.body(project).join('\n'),
         imageOnly: category.imageOnly,
+        neighbours: category.card === 'tile' ? { prev: projects[i - 1], next: projects[i + 1] } : null,
       }),
     })
   }
