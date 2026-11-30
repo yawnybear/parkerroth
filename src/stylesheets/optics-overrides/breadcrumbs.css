@@ -12,7 +12,30 @@
   gap: var(--op-space-2x-small);
   line-height: normal;
   text-transform: uppercase;
+  flex-wrap: nowrap;
+  min-inline-size: 0;
   white-space: nowrap;
+
+  /*
+    Always one line: when there isn't room, the links truncate, down to a couple of
+    letters each, before the current crumb does.
+  */
+  .breadcrumbs__link,
+  .breadcrumbs__text,
+  .breadcrumbs__label {
+    overflow: hidden;
+    min-inline-size: 0;
+    text-overflow: ellipsis;
+  }
+
+  .breadcrumbs__link {
+    flex-shrink: 99999; /* so the current crumb doesn't lose even a fraction of a pixel */
+    min-inline-size: 2.4rem;
+  }
+
+  .breadcrumbs__separator {
+    flex-shrink: 0;
+  }
 
   /* Unselected crumbs are de-emphasised; the current crumb (__text) keeps full weight */
   .breadcrumbs__link {
