@@ -38,6 +38,19 @@
     scroll-snap-align: start;
   }
 
+  /* Two rows of cards, filled column by column; a large card takes a whole column */
+  &.carousel--two-row .carousel__track {
+    display: grid;
+    align-items: stretch;
+    grid-auto-columns: max-content;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(2, auto);
+
+    .carousel__item--large {
+      grid-row: span 2;
+    }
+  }
+
   /* Prev/next buttons (mixed onto .content-header__aside); hidden unless the row overflows */
   .carousel__controls {
     display: none;

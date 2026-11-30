@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="src/stylesheets/components/carousel.css">
   <link rel="stylesheet" href="src/stylesheets/components/media-grid.css">
   <link rel="stylesheet" href="src/stylesheets/components/project-detail.css">
+  <link rel="stylesheet" href="src/stylesheets/components/video-embed.css">
   <link rel="stylesheet" href="src/stylesheets/page-transitions.css">
   <link rel="expect" href="#page-end" blocking="render">
   <script src="src/javascript/page-transitions.js"></script>
@@ -35,6 +36,7 @@
   <script src="src/javascript/carousel.js" defer></script>
   <script src="src/javascript/floating-header.js" defer></script>
   <script src="src/javascript/image-viewer.js" defer></script>
+  <script src="src/javascript/video-embed.js" defer></script>
   <script src="src/javascript/page-stepper.js" defer></script>
   <script src="src/javascript/keyboard.js" defer></script>
   <script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a.nav-item"},"eagerness":"moderate"}]}</script>
@@ -75,7 +77,7 @@
     <div class="app-body">
       <div class="page-content">
         <main class="page-content__main">
-          <section class="carousel carousel--full-bleed" data-carousel aria-label="Documentary">
+          <section class="carousel carousel--full-bleed carousel--two-row" data-carousel aria-label="Documentary">
             <header class="content-header content-header--sticky" data-floating-header>
               <nav class="breadcrumbs" aria-label="Section">
                 <span class="breadcrumbs__label">Documentary</span>
@@ -86,6 +88,17 @@
               </div>
             </header>
             <ul class="carousel__track" data-carousel-track>
+              <li class="carousel__item carousel__item--large">
+                <a class="card card--project card--large" href="documentary-origin.html">
+                  <img class="card__media" src="assets/images/videos/brandon-ray-cole/16-9/origin_poster_2-1.webp" alt="">
+                  <div class="card__details">
+                    <div class="card__heading">
+                      <h3 class="card__title">Origin: Creators of the Carolinas</h3>
+                      <p class="card__description">A tenth-generation potter who rediscovers his craft, a painter who uncovers ancient lineage through his art, and a sculpture artist who regenerates legacy in everything she creates. Generations in the making, experience stories of origin from Brandon Ray Cole, Onicas Gaddis, and Yuri Tsuzuki.</p>
+                    </div>
+                  </div>
+                </a>
+              </li>
               <li class="carousel__item">
                 <a class="card card--project" href="documentary-01.html">
                   <div class="card__media"></div>
@@ -121,30 +134,6 @@
                       <li class="tag">Tag 1</li>
                       <li class="tag">Tag 1</li>
                     </ul>
-                  </div>
-                </a>
-              </li>
-            </ul>
-          </section>
-          <section class="carousel carousel--full-bleed" data-carousel aria-label="Narrative">
-            <header class="content-header content-header--sticky" data-floating-header>
-              <nav class="breadcrumbs" aria-label="Section">
-                <span class="breadcrumbs__label">Narrative</span>
-              </nav>
-              <div class="content-header__aside carousel__controls">
-                <button class="btn" type="button" data-carousel-prev aria-label="Previous Narrative">&lt;</button>
-                <button class="btn" type="button" data-carousel-next aria-label="Next Narrative">&gt;</button>
-              </div>
-            </header>
-            <ul class="carousel__track" data-carousel-track>
-              <li class="carousel__item">
-                <a class="card card--project" href="narrative-01.html">
-                  <div class="card__media"></div>
-                  <div class="card__details">
-                    <div class="card__heading">
-                      <h3 class="card__title">Project</h3>
-                      <p class="card__description">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
-                    </div>
                   </div>
                 </a>
               </li>

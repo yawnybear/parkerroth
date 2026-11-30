@@ -71,6 +71,13 @@
     }
   }
 
+  /* Film stills */
+  &.media-grid--cinema {
+    .media-grid__item {
+      aspect-ratio: 2;
+    }
+  }
+
   /* Placed on a neutral surface (e.g. a project detail body) */
   &.media-grid--inset {
     .media-grid__item {

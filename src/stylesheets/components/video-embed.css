@@ -1,0 +1,58 @@
+/*
+  A Vimeo video: its poster with a play button, replaced by the player when pressed
+  (src/javascript/video-embed.js). Sits where a project's banner does.
+*/
+.video-embed {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--pr-radius-m);
+  aspect-ratio: 2;
+  background-color: #000;
+  inline-size: 100%;
+
+  .video-embed__poster,
+  .video-embed__player {
+    display: block;
+    border: 0;
+    block-size: 100%;
+    inline-size: 100%;
+    object-fit: cover;
+  }
+
+  /*
+    Vimeo's stream can be a pixel or two narrower than the video's stated ratio, which
+    shows as black bars at the sides. Slightly oversized, the frame crops them.
+  */
+  .video-embed__player {
+    scale: 1.006;
+  }
+
+  .video-embed__play {
+    position: absolute;
+    margin: auto;
+    block-size: fit-content;
+    inline-size: fit-content;
+    inset: 0;
+  }
+
+  /* The whole poster is the button: it shows the button's hover grow */
+  &:hover,
+  &:focus-visible {
+    .video-embed__play {
+      transform: scale(var(--pr-hover-scale));
+    }
+  }
+
+  &:focus-visible {
+    outline: var(--op-border-width-large) solid var(--pr-color-orange);
+    outline-offset: var(--op-space-3x-small);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:hover .video-embed__play,
+    &:focus-visible .video-embed__play {
+      transform: none;
+    }
+  }
+}

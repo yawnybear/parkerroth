@@ -2,6 +2,7 @@
   Extends the Optics `.card` block.
   Figma: "card" (direction=inline|block) → .card--project (+ .card--stacked)
          "card--inlay"                    → .card--inlay
+  Not in Figma: .card--large, a 2x2 project card (see .carousel--two-row).
 */
 .card {
   .card__media {
@@ -108,6 +109,31 @@
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 4;
       line-clamp: 4;
+    }
+
+    /* 2x2: as wide as a horizontal card and two high, with its picture on top */
+    &.card--large {
+      flex-direction: column;
+      block-size: 100%;
+      gap: var(--op-space-medium);
+      inline-size: min(57.2rem, 100vw - var(--pr-page-gutter) * 2);
+
+      .card__media {
+        flex: 1 0 auto;
+        aspect-ratio: 2;
+        block-size: auto;
+        inline-size: 100%;
+      }
+
+      .card__details {
+        flex: none;
+        padding-block-start: 0;
+      }
+
+      .card__description {
+        -webkit-line-clamp: 5;
+        line-clamp: 5;
+      }
     }
 
     /* Vertical project card (Figma direction=block) */

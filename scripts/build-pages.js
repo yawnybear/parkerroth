@@ -142,7 +142,7 @@ const speculationRules = `  <script type="speculationrules">${JSON.stringify({
 
 // Behaviour scripts, in order. Every page loads all of them, because soft-navigation.js
 // can swap in any page's content; it goes first so the others can register with it.
-const SCRIPTS = ['soft-navigation', 'nav-select', 'menu', 'carousel', 'floating-header', 'image-viewer', 'page-stepper', 'keyboard']
+const SCRIPTS = ['soft-navigation', 'nav-select', 'menu', 'carousel', 'floating-header', 'image-viewer', 'video-embed', 'page-stepper', 'keyboard']
 
 // Stylesheets in cascade order. Each is its own <link>, so the browser fetches them in
 // parallel (CSS @import would chain the requests and delay every page change).
@@ -155,7 +155,7 @@ const STYLESHEETS = [
   // Optics components, customized through their public API
   ...['card', 'tag', 'button', 'breadcrumbs', 'content-header', 'side-panel'].map(f => `src/stylesheets/optics-overrides/${f}.css`),
   // Project blocks with no Optics equivalent
-  ...['media-icon', 'nav-item', 'brand', 'site-footer', 'page-content', 'carousel', 'media-grid', 'project-detail'].map(f => `src/stylesheets/components/${f}.css`),
+  ...['media-icon', 'nav-item', 'brand', 'site-footer', 'page-content', 'carousel', 'media-grid', 'project-detail', 'video-embed'].map(f => `src/stylesheets/components/${f}.css`),
   // Card ⇄ detail page transitions
   'src/stylesheets/page-transitions.css',
 ]
@@ -259,6 +259,12 @@ const imageLinkAttrs = `href="?image=${IMG}" data-image-index="${IMG}" aria-labe
 // The banner image is static (not openable)
 const hero = () => '<div class="project-detail__hero"></div>'
 const heroPhoto = (photo, name) => `<img class="project-detail__hero" src="${photo.large}" alt="${name}">`
+// A Vimeo video in the banner's place: its poster, until video-embed.js swaps in the player
+// (so nothing loads from Vimeo before that). Without JS it links to Vimeo.
+const vimeo = ({ id, poster }, name) => `<a class="video-embed" href="https://vimeo.com/${id}" data-vimeo="${id}" data-title="${name}" aria-label="Play ${name}">
+  <img class="video-embed__poster" src="${poster.large}" width="${poster.width}" height="${poster.height}" alt="">
+  <span class="btn btn--large video-embed__play" aria-hidden="true">Play</span>
+</a>`
 // Uncropped, for pages that are a single photo. The ratio holds its space before it loads,
 // so transitions into the page know its final size.
 const fullPhoto = (photo, name) => `<img class="project-detail__hero project-detail__hero--full" src="${photo.large}" width="${photo.width}" height="${photo.height}" style="--_project-detail-hero-ratio: ${photo.width} / ${photo.height}" alt="${name}">`
@@ -304,6 +310,23 @@ const documentaryProjects = Object.keys(PHOTOS).filter(folder => folder.startsWi
 // Film: every photo is its own page, numbered in the breadcrumb
 const filmProjects = PHOTOS.film.map((photo, i) => ({ name: `Photo ${i + 1}`, crumb: String(i + 1), href: `photo-${pad(i + 1)}.html`, cover: photo }))
 
+// Video projects: a Vimeo video and its stills (assets/videos)
+const findPhoto = file => {
+  const photo = Object.values(PHOTOS).flat().find(p => p.large === `assets/images/videos/${file}.webp`)
+  if (!photo) throw new Error(`no still "${file}"`)
+  return photo
+}
+const origin = {
+  name: 'Origin: Creators of the Carolinas',
+  href: 'documentary-origin.html',
+  description: 'A tenth-generation potter who rediscovers his craft, a painter who uncovers ancient lineage through his art, and a sculpture artist who regenerates legacy in everything she creates. Generations in the making, experience stories of origin from Brandon Ray Cole, Onicas Gaddis, and Yuri Tsuzuki.',
+  large: true,
+  cover: findPhoto('brandon-ray-cole/16-9/origin_poster_2-1'),
+  video: { id: '901367541', poster: findPhoto('brandon-ray-cole/16-9/origin_poster_2-1_alt') },
+  photos: ['brandon-ray-cole', 'onicas-gaddis', 'yuri-tsuzuki'].flatMap(artist =>
+    PHOTOS[`videos/${artist}/16-9`].filter(photo => photo.large.includes('_still_'))),
+}
+
 const placeholders = (key, count) =>
   Array.from({ length: count }, (_, i) => ({ name: TITLE, href: `${key}-${pad(i + 1)}.html` }))
 
@@ -316,10 +339,10 @@ const CATEGORIES = [
     body: () => [hero(), copy(TITLE), grid(3), copy(null), grid(3)] },
   { key: 'brand', label: 'Brand', page: 'index.html', nav: 'design', count: 5, card: 'stacked',
     body: () => [hero(), copy(TITLE), grid(3)] },
-  { key: 'documentary', label: 'Documentary', page: 'video.html', nav: 'video', count: 3, card: 'inline', tags: [3],
-    body: () => [hero(), copy(TITLE), grid(9, ['widescreen'])] },
-  { key: 'narrative', label: 'Narrative', page: 'video.html', nav: 'video', count: 1, card: 'inline',
-    body: () => [hero(), copy(TITLE), grid(3, ['widescreen'])] },
+  { key: 'documentary', label: 'Documentary', page: 'video.html', nav: 'video', projects: [origin, ...placeholders('documentary', 3)], card: 'inline', tags: [4],
+    body: ({ name, description, video, photos }) => video
+      ? [vimeo(video, name), copy(name, description), photoGrid(photos, ['cinema'])]
+      : [hero(), copy(name), grid(9, ['widescreen'])] },
   { key: 'experimental', label: 'Experimental', page: 'video.html', nav: 'video', count: 5, card: 'stacked', tags: 'all',
     body: () => [hero(), copy(TITLE), grid(3, ['widescreen'])] },
   { key: 'photo-documentary', label: 'Documentary', page: 'photo.html', nav: 'photo', projects: documentaryProjects, card: 'inline',
