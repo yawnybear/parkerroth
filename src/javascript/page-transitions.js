@@ -40,7 +40,7 @@
   // Arriving on this page: name the card we came back from
   window.addEventListener('pagereveal', event => {
     clearNames()
-    const from = navigation?.activation?.from?.url
+    const from = window.navigation?.activation?.from?.url
     if (!event.viewTransition || !from) return
     const card = cardFor(from)
     if (!card) return
