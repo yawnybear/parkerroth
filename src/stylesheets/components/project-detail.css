@@ -18,6 +18,13 @@
     background-color: var(--pr-color-neutral);
     gap: var(--op-space-large);
 
+    /* Just an image: the same padding on every side (mobile's already is) */
+    &.project-detail__body--image-only {
+      @media (width > 768px) {
+        padding-block-end: var(--op-space-3x-large);
+      }
+    }
+
     &.project-detail__body--viewing .project-detail__content {
       display: none;
     }
@@ -34,8 +41,15 @@
     border-radius: var(--pr-radius-m);
     aspect-ratio: 1082 / 400;
     background-color: var(--pr-color-beige);
+    block-size: auto;
     inline-size: 100%;
     object-fit: cover;
+    object-position: 50% 15%; /* the banner is a wide crop: keep faces in it */
+
+    /* A single photo's page: the whole photo, at its own shape */
+    &.project-detail__hero--full {
+      aspect-ratio: var(--_project-detail-hero-ratio);
+    }
   }
 
   /*

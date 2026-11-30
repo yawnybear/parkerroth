@@ -1,10 +1,12 @@
-// Generates the static listing and detail pages from the CATEGORIES table below, so the
+// Generates the static listing and detail pages from the CATEGORIES table below (and the
+// photos listed in assets/images/photos.json, see build-images.js), so the
 // shared side panel, header and footer stay identical everywhere. Run `npm run build` after
 // editing this file and commit the output. (components.html is maintained by hand and
 // lists the same stylesheets.)
 const fs = require('fs')
 const path = require('path')
 const ROOT = path.join(__dirname, '..')
+const PHOTOS = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/images/photos.json'), 'utf8'))
 
 // The side panel's intro, and every page's meta description
 const DESCRIPTION = 'Crafting thoughtful design, documenting authentic moments, and sharing stories in everything I do.'
@@ -65,26 +67,32 @@ const tags = () => `<ul class="card__tags">
   <li class="tag">Tag 1</li>
 </ul>`
 
-const projectCard = ({ name, href, withTags = false }) => `<a class="card card--project" href="${href}">
-  <div class="card__media"></div>
+// A card's picture: the project's cover photo, or a blank placeholder
+const cardMedia = (cover, size = 'small') => cover
+  ? `<img class="card__media" src="${cover[size]}" alt="">`
+  : '<div class="card__media"></div>'
+
+const projectCard = ({ name, href, cover, description = LOREM, large = false, withTags = false }) => `<a class="card card--project${large ? ' card--large' : ''}" href="${href}">
+  ${cardMedia(cover, large ? 'large' : 'small')}
   <div class="card__details">
     <div class="card__heading">
       <h3 class="card__title">${name}</h3>
-      <p class="card__description">${LOREM}</p>
+      <p class="card__description">${description}</p>
     </div>
 ${withTags ? indent(tags(), 4) + '\n' : ''}  </div>
 </a>`
 
 // Small cards show no visible title; the name is the link's accessible label instead.
-const stackedCard = ({ name, href, withTags = false }) => `<a class="card card--project card--stacked" href="${href}" aria-label="${name}">
-  <div class="card__media"></div>
+const stackedCard = ({ name, href, cover, withTags = false }) => `<a class="card card--project card--stacked" href="${href}" aria-label="${name}">
+  ${cardMedia(cover)}
 ${withTags ? `  <div class="card__details">
 ${indent(tags(), 4)}
   </div>
 ` : ''}</a>`
 
-// A labelled row of cards; its header floats once it scrolls out of view
-const carousel = ({ label, cards }) => `<section class="carousel carousel--full-bleed" data-carousel aria-label="${label}">
+// A labelled row of cards; its header floats once it scrolls out of view. With a large
+// (2x2) card, it is two rows: regular cards stack in pairs beside it.
+const carousel = ({ label, cards }) => `<section class="carousel carousel--full-bleed${cards.some(c => c.large) ? ' carousel--two-row' : ''}" data-carousel aria-label="${label}">
   <header class="content-header content-header--sticky" data-floating-header>
     <nav class="breadcrumbs" aria-label="Section">
       <span class="breadcrumbs__label">${label}</span>
@@ -95,7 +103,23 @@ const carousel = ({ label, cards }) => `<section class="carousel carousel--full-
     </div>
   </header>
   <ul class="carousel__track" data-carousel-track>
-${cards.map(c => `    <li class="carousel__item">\n${indent(c, 6)}\n    </li>`).join('\n')}
+${cards.map(c => `    <li class="carousel__item${c.large ? ' carousel__item--large' : ''}">\n${indent(c.html, 6)}\n    </li>`).join('\n')}
+  </ul>
+</section>`
+
+// A square container for an image, cropped to fill it, or a blank placeholder
+const gridItem = photo => `<span class="media-grid__item">${photo ? `<img class="media-grid__image" src="${photo.small}" alt="" loading="lazy" decoding="async">` : ''}</span>`
+
+// A labelled grid of photo tiles. The section bounds its floating header, so only one
+// header is stuck at a time.
+const gallery = ({ label, projects }) => `<section class="page-content__section" aria-label="${label}">
+  <header class="content-header content-header--sticky" data-floating-header>
+    <nav class="breadcrumbs" aria-label="Section">
+      <span class="breadcrumbs__label">${label}</span>
+    </nav>
+  </header>
+  <ul class="media-grid media-grid--gallery">
+${projects.map(({ href, name, cover }) => `    <li><a class="media-grid__link" href="${href}" aria-label="${name}">${gridItem(cover)}</a></li>`).join('\n')}
   </ul>
 </section>`
 
@@ -184,7 +208,8 @@ const breadcrumbTrail = trail => trail.map((crumb, i) => i === trail.length - 1
   : `      <a class="breadcrumbs__link" href="${crumb.href}">${crumb.label}</a>
       <span class="breadcrumbs__separator" aria-hidden="true">/</span>`).join('\n')
 
-const detail = ({ trail, closeHref, body }) => `<article class="project-detail">
+const detail = ({ trail, closeHref, body, imageOnly = false }) => {
+  return `<article class="project-detail">
   <header class="content-header content-header--sticky" data-floating-header>
     <nav class="breadcrumbs" aria-label="Breadcrumb">
 ${breadcrumbTrail(trail)}
@@ -193,12 +218,13 @@ ${breadcrumbTrail(trail)}
       <a class="btn" href="${closeHref}" aria-label="Close">X</a>
     </div>
   </header>
-  <div class="project-detail__body">
+  <div class="project-detail__body${imageOnly ? ' project-detail__body--image-only' : ''}">
     <div class="project-detail__content">
 ${indent(numberImages(body), 6)}
     </div>
   </div>
 </article>`
+}
 
 const copy = (title, text = LOREM_LONG) => `<div class="project-detail__copy">
 ${title ? `  <h1 class="project-detail__title">${title}</h1>\n` : ''}  <p class="project-detail__text">${text}</p>
@@ -211,9 +237,18 @@ const imageLinkAttrs = `href="?image=${IMG}" data-image-index="${IMG}" aria-labe
 
 // The banner image is static (not openable)
 const hero = () => '<div class="project-detail__hero"></div>'
+const heroPhoto = (photo, name) => `<img class="project-detail__hero" src="${photo.large}" alt="${name}">`
+// Uncropped, for pages that are a single photo. The ratio holds its space before it loads,
+// so transitions into the page know its final size.
+const fullPhoto = (photo, name) => `<img class="project-detail__hero project-detail__hero--full" src="${photo.large}" width="${photo.width}" height="${photo.height}" style="--_project-detail-hero-ratio: ${photo.width} / ${photo.height}" alt="${name}">`
 
 const grid = (count, modifiers = []) => `<ul class="media-grid media-grid--inset${modifiers.map(m => ' media-grid--' + m).join('')} project-detail__gallery">
 ${Array.from({ length: count }, () => `  <li><a class="media-grid__link" ${imageLinkAttrs}><span class="media-grid__item"></span></a></li>`).join('\n')}
+</ul>`
+
+// Like grid(), with photos; image-viewer.js opens the large copy at its own shape
+const photoGrid = (photos, modifiers = []) => `<ul class="media-grid media-grid--inset${modifiers.map(m => ' media-grid--' + m).join('')} project-detail__gallery">
+${photos.map(photo => `  <li><a class="media-grid__link" ${imageLinkAttrs} data-image-src="${photo.large}" data-image-ratio="${(photo.width / photo.height).toFixed(4)}">${gridItem(photo)}</a></li>`).join('\n')}
 </ul>`
 
 const numberImages = html => {
@@ -224,15 +259,37 @@ const numberImages = html => {
 }
 
 // ---- Pages ----------------------------------------------------------------
-// Placeholder content: every project is titled "Project". Each card opens its own
-// detail page, named by category and position (e.g. product-01.html).
+// Placeholder content, except photos: every project is titled "Project". Each card opens
+// its own detail page, named by category and position (e.g. product-01.html).
 
 const TITLE = 'Project'
 const pad = n => String(n).padStart(2, '0')
 
+// Photo projects: one per folder in assets/photos/documentary, named after the folder.
+// Names that aren't just the folder's words capitalized go in NAMES. A project's cover
+// (its card and banner) is its first photo unless COVERS names another.
+const NAMES = { 'charles-mccairn': 'Charles McCairn' }
+const COVERS = { 'emma-hartman': 'dscf0224', 'jason-knight': 'dscf7974', 'kevin-clinton': 'dscf7654' }
+const titleCase = slug => slug.split('-').map(word => word[0].toUpperCase() + word.slice(1)).join(' ')
+
+const documentaryProjects = Object.keys(PHOTOS).filter(folder => folder.startsWith('documentary/')).map(folder => {
+  const slug = path.basename(folder)
+  const photos = PHOTOS[folder]
+  const cover = COVERS[slug] ? photos.find(photo => path.basename(photo.large, '.webp') === COVERS[slug]) : photos[0]
+  if (!cover) throw new Error(`COVERS: no photo "${COVERS[slug]}" in ${folder}`)
+  return { name: NAMES[slug] ?? titleCase(slug), href: `photo-documentary-${slug}.html`, cover, photos }
+})
+
+// Film: every photo is its own page, numbered
+const filmProjects = PHOTOS.film.map((photo, i) => ({ name: `Photo ${i + 1}`, href: `photo-${pad(i + 1)}.html`, cover: photo }))
+
+const placeholders = (key, count) =>
+  Array.from({ length: count }, (_, i) => ({ name: TITLE, href: `${key}-${pad(i + 1)}.html` }))
+
 // label: section label + breadcrumb category; page: the listing it lives on.
-// card: 'inline' (large) or 'stacked' (small); tags: which cards show tags.
-// body: the detail page's layout.
+// card: 'inline' (large) or 'stacked' (small) in a row, or 'tile' in a gallery; tags: which cards show tags.
+// count: placeholder projects, or projects: real ones ({ name, href, cover, photos }; large: a 2x2 card).
+// body: the detail page's layout, given the project; imageOnly: it is just one image.
 const CATEGORIES = [
   { key: 'product', label: 'Product', page: 'index.html', nav: 'design', count: 3, card: 'inline', tags: [3],
     body: () => [hero(), copy(TITLE), grid(3), copy(null), grid(3)] },
@@ -244,24 +301,21 @@ const CATEGORIES = [
     body: () => [hero(), copy(TITLE), grid(3, ['widescreen'])] },
   { key: 'experimental', label: 'Experimental', page: 'video.html', nav: 'video', count: 5, card: 'stacked', tags: 'all',
     body: () => [hero(), copy(TITLE), grid(3, ['widescreen'])] },
-  { key: 'photo', label: 'Gallery', page: 'photo.html', nav: 'photo', count: 14, card: 'tile',
-    body: () => [hero(), copy(TITLE)] },
+  { key: 'photo-documentary', label: 'Documentary', page: 'photo.html', nav: 'photo', projects: documentaryProjects, card: 'inline',
+    body: ({ name, cover, photos }) => [heroPhoto(cover, name), copy(name), photoGrid(photos)] },
+  { key: 'photo', label: 'Film', page: 'photo.html', nav: 'photo', projects: filmProjects, card: 'tile',
+    body: ({ name, cover }) => [fullPhoto(cover, name)], imageOnly: true },
 ]
 
-const detailHref = (category, i) => `${category.key}-${pad(i)}.html`
-const items = category => Array.from({ length: category.count }, (_, idx) => idx + 1)
+const projectsOf = category => category.projects ?? placeholders(category.key, category.count)
 const hasTags = (category, i) => category.tags === 'all' || (category.tags || []).includes(i)
 
-const cardsFor = category => items(category).map(i => {
-  const href = detailHref(category, i)
-  const withTags = hasTags(category, i)
-  return category.card === 'stacked'
-    ? stackedCard({ name: TITLE, href, withTags })
-    : projectCard({ name: TITLE, href, withTags })
+const cardsFor = category => projectsOf(category).map((project, i) => {
+  const card = category.card === 'stacked' ? stackedCard : projectCard
+  return { large: project.large, html: card({ ...project, withTags: hasTags(category, i + 1) }) }
 })
 const rowsFor = page => CATEGORIES.filter(c => c.page === page && c.card !== 'tile').map(c => ({ label: c.label, cards: cardsFor(c) }))
-
-const photo = CATEGORIES.find(c => c.key === 'photo')
+const galleriesFor = page => CATEGORIES.filter(c => c.page === page && c.card === 'tile').map(c => ({ label: c.label, projects: projectsOf(c) }))
 
 const pages = {
   'index.html': page({
@@ -279,26 +333,20 @@ const pages = {
   'photo.html': page({
     title: sectionTitle('photo'),
     active: 'photo',
-    main: `<header class="content-header content-header--sticky" data-floating-header>
-  <nav class="breadcrumbs" aria-label="Section">
-    <span class="breadcrumbs__label">${photo.label}</span>
-  </nav>
-</header>
-<ul class="media-grid media-grid--gallery">
-${items(photo).map(i => `  <li><a class="media-grid__link" href="${detailHref(photo, i)}" aria-label="${TITLE}"><span class="media-grid__item"></span></a></li>`).join('\n')}
-</ul>`,
+    main: [...rowsFor('photo.html').map(carousel), ...galleriesFor('photo.html').map(gallery)].join('\n'),
   }),
 }
 
 for (const category of CATEGORIES) {
-  for (const i of items(category)) {
-    pages[detailHref(category, i)] = page({
-      title: pageTitle(TITLE),
+  for (const project of projectsOf(category)) {
+    pages[project.href] = page({
+      title: pageTitle(project.name),
       active: category.nav,
       main: detail({
-        trail: [{ label: category.label, href: category.page }, { label: TITLE }],
+        trail: [{ label: category.label, href: category.page }, { label: project.name }],
         closeHref: category.page,
-        body: category.body().join('\n'),
+        body: category.body(project).join('\n'),
+        imageOnly: category.imageOnly,
       }),
     })
   }
