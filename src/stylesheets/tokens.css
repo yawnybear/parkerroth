@@ -40,6 +40,9 @@
   /* Vertical page padding (page-content top/bottom; the footer mirrors it above its content) */
   --pr-page-padding-block: var(--op-space-3x-large);
 
+  /* Medium button height */
+  --pr-button-height-medium: 4.8rem;
+
   @media (width <= 768px) {
     --pr-page-gutter: var(--op-space-large);
     --pr-page-padding-block: var(--op-space-large);
