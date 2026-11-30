@@ -136,10 +136,11 @@ const STYLESHEETS = [
   'src/stylesheets/page-transitions.css',
 ]
 
-// Browser tab text: the site, then the section, then the project on detail pages
-// ("Parker Roth / Design", "Parker Roth / Design / Project")
+// Browser tab text: the site, then the section, or the project on detail pages
+// ("Parker Roth / Design", "Parker Roth / Project")
 const SITE_TITLE = 'Parker Roth'
-const sectionTitle = key => [SITE_TITLE, NAV.find(item => item.key === key).label].join(' / ')
+const pageTitle = name => `${SITE_TITLE} / ${name}`
+const sectionTitle = key => pageTitle(NAV.find(item => item.key === key).label)
 
 const page = ({ title, active, main }) => `<!doctype html>
 <html lang="en">
@@ -292,7 +293,7 @@ ${items(photo).map(i => `  <li><a class="media-grid__link" href="${detailHref(ph
 for (const category of CATEGORIES) {
   for (const i of items(category)) {
     pages[detailHref(category, i)] = page({
-      title: `${sectionTitle(category.nav)} / ${TITLE}`,
+      title: pageTitle(TITLE),
       active: category.nav,
       main: detail({
         trail: [{ label: category.label, href: category.page }, { label: TITLE }],
