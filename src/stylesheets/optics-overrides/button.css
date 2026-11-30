@@ -1,23 +1,84 @@
 /*
-  Overrides the Optics `.btn` base through its public API.
+  Overrides the Optics `.btn` base.
   Figma: "button" state=default  → .btn
                   state=inactive → .btn:disabled / .btn--disabled (Optics already applies 0.4 opacity)
                   state=active   → .btn--active
+         Sizes:   button--small  → .btn--small  (40px; the desktop default)
+                  button--medium → .btn--medium (48px; the mobile default)
+                  button--large  → .btn--large  (56px)
+
+  An unsized .btn is small on desktop and medium at the mobile breakpoint. A size
+  modifier pins the size at every width.
+
+  Optics sizes buttons through private properties (--__op-btn-*) and forces every
+  button to its "large" size under 768px. Its public API can't express three sizes plus a
+  responsive default, so the private properties are set here, on selectors as specific
+  as Optics' own, for every size.
 */
 .btn {
-  --_op-btn-height-large: 4rem;
-  --_op-btn-font-large: var(--op-font-medium);
-  --_op-btn-padding-large: var(--op-space-2x-small) var(--op-space-small);
+  /* Figma button--small; medium and large scale it (radius and padding 1.2× / 1.4×) */
+  --_btn-height: 4rem;
+  --_btn-font-size: var(--op-font-medium);
+  --_btn-padding-block: var(--op-space-2x-small);
+  --_btn-padding-inline: var(--op-space-small);
+  --_btn-radius: var(--pr-radius-m);
 
-  border-radius: var(--pr-radius-m);
+  &,
+  &.btn--small,
+  &.btn--medium,
+  &.btn--large {
+    --__op-btn-height: var(--_btn-height);
+    --__op-btn-font-size: var(--_btn-font-size);
+    --__op-btn-padding: var(--_btn-padding-block) var(--_btn-padding-inline);
+  }
+
+  border-radius: var(--_btn-radius);
   background-color: var(--pr-color-neutral);
   box-shadow: none;
   color: var(--pr-color-text);
   line-height: normal;
-  min-inline-size: 4rem;
+  min-inline-size: var(--_btn-height); /* square when the label is a single glyph */
   text-transform: uppercase;
-  /* Optics animates colors via --op-transition-input; add the shared hover grow */
-  transition: var(--op-transition-input), var(--pr-hover-scale-transition);
+  /*
+    Optics' --op-transition-input is `all 120ms ease-in`, which would also animate size
+    changes (at the mobile breakpoint) and the hover grow on Optics' timing. Name the
+    properties instead, plus the shared hover grow.
+  */
+  --_btn-transition: 120ms ease-in;
+
+  transition:
+    background-color var(--_btn-transition),
+    box-shadow var(--_btn-transition),
+    color var(--_btn-transition),
+    opacity var(--_btn-transition),
+    var(--pr-hover-scale-transition);
+
+  &.btn--medium {
+    --_btn-height: var(--pr-button-height-medium);
+    --_btn-font-size: var(--op-font-x-large);
+    --_btn-padding-block: 0.48rem;
+    --_btn-padding-inline: 1.44rem;
+    --_btn-radius: 1.92rem;
+  }
+
+  &.btn--large {
+    --_btn-height: 5.6rem;
+    --_btn-font-size: var(--op-font-2x-large);
+    --_btn-padding-block: 0.56rem;
+    --_btn-padding-inline: 1.68rem;
+    --_btn-radius: 2.24rem;
+  }
+
+  /* Unsized buttons step up to medium on small screens (touch targets) */
+  @media (width <= 768px) {
+    &:not(.btn--small, .btn--medium, .btn--large) {
+      --_btn-height: var(--pr-button-height-medium);
+      --_btn-font-size: var(--op-font-x-large);
+      --_btn-padding-block: 0.48rem;
+      --_btn-padding-inline: 1.44rem;
+      --_btn-radius: 1.92rem;
+    }
+  }
 
   /* Hover keeps the neutral fill; the shared grow is the hover feedback */
   &:hover {

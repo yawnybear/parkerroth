@@ -32,7 +32,7 @@
     text-transform: uppercase;
 
     &.site-footer__credit--muted {
-      opacity: 0.6;
+      color: var(--pr-color-text-muted);
     }
   }
 

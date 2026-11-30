@@ -106,6 +106,15 @@
         </section>
 
         <section class="component-gallery__section">
+          <h2 class="component-gallery__heading">btn--small / btn--medium / btn--large</h2>
+          <div class="component-gallery__stack">
+            <button class="btn btn--small" type="button" aria-label="Previous">&lt;</button>
+            <button class="btn btn--medium" type="button" aria-label="Previous">&lt;</button>
+            <button class="btn btn--large" type="button" aria-label="Previous">&lt;</button>
+          </div>
+        </section>
+
+        <section class="component-gallery__section">
           <h2 class="component-gallery__heading">tag</h2>
           <div class="component-gallery__stack">
             <span class="tag">Tag 1</span>
@@ -187,38 +196,42 @@
     </main>
 
     <div class="component-gallery__panel-frame">
-      <aside class="side-panel">
-        <div class="side-panel__body">
-          <a class="brand" href="#home">
-            <span class="brand__line">Parker</span>
-            <span class="brand__line">Douglas</span>
-            <span class="brand__line">Roth</span>
-          </a>
-          <p class="side-panel__intro">Crafting thoughtful design, documenting authentic moments, and sharing stories in everything I do.</p>
+      <header class="side-panel">
+        <a class="brand side-panel__brand" href="#home">
+          <span class="brand__line">Parker</span>
+          <span class="brand__line">Douglas</span>
+          <span class="brand__line">Roth</span>
+        </a>
+        <button class="btn side-panel__toggle" type="button" popovertarget="site-menu" aria-label="Menu">
+          <span class="side-panel__icon side-panel__icon--open" aria-hidden="true">☰</span>
+          <span class="side-panel__icon side-panel__icon--close" aria-hidden="true">X</span>
+        </button>
+        <div class="side-panel__menu" id="site-menu" popover>
+          <p class="side-panel__intro side-panel__intro--muted">Crafting thoughtful design, documenting authentic moments, and sharing stories in everything I do.</p>
+          <nav class="side-panel__footer" aria-label="Primary">
+            <a class="nav-item nav-item--story nav-item--active" href="#overview" aria-current="page">
+              <svg class="nav-item__outline" aria-hidden="true" focusable="false"><rect class="nav-item__outline-path"/></svg>
+              <span class="media-icon media-icon--story" aria-hidden="true"><img class="media-icon__image" src="assets/icons/story.svg" width="28.0001" height="29.1198" alt=""></span>
+              <span class="nav-item__label">Overview</span>
+            </a>
+            <a class="nav-item nav-item--design" href="#design">
+              <svg class="nav-item__outline" aria-hidden="true" focusable="false"><rect class="nav-item__outline-path"/></svg>
+              <span class="media-icon media-icon--design" aria-hidden="true"><img class="media-icon__image" src="assets/icons/design.svg" width="33.0337" height="26.4886" alt=""></span>
+              <span class="nav-item__label">Design</span>
+            </a>
+            <a class="nav-item nav-item--video" href="#video">
+              <svg class="nav-item__outline" aria-hidden="true" focusable="false"><rect class="nav-item__outline-path"/></svg>
+              <span class="media-icon media-icon--video" aria-hidden="true"><img class="media-icon__image" src="assets/icons/video.svg" width="38.8075" height="25.9164" alt=""></span>
+              <span class="nav-item__label">Video</span>
+            </a>
+            <a class="nav-item nav-item--photo" href="#photo">
+              <svg class="nav-item__outline" aria-hidden="true" focusable="false"><rect class="nav-item__outline-path"/></svg>
+              <span class="media-icon media-icon--photo" aria-hidden="true"><img class="media-icon__image" src="assets/icons/photo.svg" width="39.9305" height="26.3003" alt=""></span>
+              <span class="nav-item__label">Photo</span>
+            </a>
+          </nav>
         </div>
-        <nav class="side-panel__footer" aria-label="Primary">
-          <a class="nav-item nav-item--story nav-item--active" href="#overview" aria-current="page">
-            <svg class="nav-item__outline" aria-hidden="true" focusable="false"><rect class="nav-item__outline-path"/></svg>
-            <span class="media-icon media-icon--story" aria-hidden="true"><img class="media-icon__image" src="assets/icons/story.svg" width="28.0001" height="29.1198" alt=""></span>
-            <span class="nav-item__label">Overview</span>
-          </a>
-          <a class="nav-item nav-item--design" href="#design">
-            <svg class="nav-item__outline" aria-hidden="true" focusable="false"><rect class="nav-item__outline-path"/></svg>
-            <span class="media-icon media-icon--design" aria-hidden="true"><img class="media-icon__image" src="assets/icons/design.svg" width="33.0337" height="26.4886" alt=""></span>
-            <span class="nav-item__label">Design</span>
-          </a>
-          <a class="nav-item nav-item--video" href="#video">
-            <svg class="nav-item__outline" aria-hidden="true" focusable="false"><rect class="nav-item__outline-path"/></svg>
-            <span class="media-icon media-icon--video" aria-hidden="true"><img class="media-icon__image" src="assets/icons/video.svg" width="38.8075" height="25.9164" alt=""></span>
-            <span class="nav-item__label">Video</span>
-          </a>
-          <a class="nav-item nav-item--photo" href="#photo">
-            <svg class="nav-item__outline" aria-hidden="true" focusable="false"><rect class="nav-item__outline-path"/></svg>
-            <span class="media-icon media-icon--photo" aria-hidden="true"><img class="media-icon__image" src="assets/icons/photo.svg" width="39.9305" height="26.3003" alt=""></span>
-            <span class="nav-item__label">Photo</span>
-          </a>
-        </nav>
-      </aside>
+      </header>
     </div>
   </div>
 </body>

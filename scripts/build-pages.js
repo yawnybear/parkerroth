@@ -6,6 +6,9 @@ const fs = require('fs')
 const path = require('path')
 const ROOT = path.join(__dirname, '..')
 
+// The side panel's intro, and every page's meta description
+const DESCRIPTION = 'Crafting thoughtful design, documenting authentic moments, and sharing stories in everything I do.'
+
 const LOREM = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.'
 const LOREM_LONG = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.'
 
@@ -29,26 +32,32 @@ const mediaIcon = type => {
   return `<span class="media-icon media-icon--${type}" aria-hidden="true"><img class="media-icon__image" src="assets/icons/${src}" width="${w}" height="${h}" alt=""></span>`
 }
 
-const sidePanel = active => `<aside class="side-panel">
-  <div class="side-panel__body">
-    <a class="brand" href="index.html">
-      <span class="brand__line">Parker</span>
-      <span class="brand__line">Douglas</span>
-      <span class="brand__line">Roth</span>
-    </a>
-    <p class="side-panel__intro">Crafting thoughtful design, documenting authentic moments, and sharing stories in everything I do.</p>
-  </div>
-  <nav class="side-panel__footer" aria-label="Primary">
+// The site's one header: a sidebar on desktop; on mobile a pinned bar whose button opens
+// __menu (description + nav), a native popover (side-panel.css, menu.js)
+const sidePanel = active => `<header class="side-panel">
+  <a class="brand side-panel__brand" href="index.html">
+    <span class="brand__line">Parker</span>
+    <span class="brand__line">Douglas</span>
+    <span class="brand__line">Roth</span>
+  </a>
+  <button class="btn side-panel__toggle" type="button" popovertarget="site-menu" aria-label="Menu">
+    <span class="side-panel__icon side-panel__icon--open" aria-hidden="true">☰</span>
+    <span class="side-panel__icon side-panel__icon--close" aria-hidden="true">X</span>
+  </button>
+  <div class="side-panel__menu" id="site-menu" popover>
+    <p class="side-panel__intro side-panel__intro--muted">${DESCRIPTION}</p>
+    <nav class="side-panel__footer" aria-label="Primary">
 ${NAV.map(item => {
   const isActive = item.key === active
-  return `    <a class="nav-item nav-item--${item.icon}${isActive ? ' nav-item--active' : ''}" href="${item.href}"${isActive ? ' aria-current="page"' : ''}>
-      <svg class="nav-item__outline" aria-hidden="true" focusable="false"><rect class="nav-item__outline-path"/></svg>
-      ${mediaIcon(item.icon)}
-      <span class="nav-item__label">${item.label}</span>
-    </a>`
+  return `      <a class="nav-item nav-item--${item.icon}${isActive ? ' nav-item--active' : ''}" href="${item.href}"${isActive ? ' aria-current="page"' : ''}>
+        <svg class="nav-item__outline" aria-hidden="true" focusable="false"><rect class="nav-item__outline-path"/></svg>
+        ${mediaIcon(item.icon)}
+        <span class="nav-item__label">${item.label}</span>
+      </a>`
 }).join('\n')}
-  </nav>
-</aside>`
+    </nav>
+  </div>
+</header>`
 
 const tags = () => `<ul class="card__tags">
   <li class="tag">Tag 1</li>
@@ -109,7 +118,7 @@ const speculationRules = `  <script type="speculationrules">${JSON.stringify({
 
 // Behaviour scripts, in order. Every page loads all of them, because soft-navigation.js
 // can swap in any page's content; it goes first so the others can register with it.
-const SCRIPTS = ['soft-navigation', 'nav-select', 'carousel', 'floating-header', 'image-viewer']
+const SCRIPTS = ['soft-navigation', 'nav-select', 'menu', 'carousel', 'floating-header', 'image-viewer']
 
 // Stylesheets in cascade order. Each is its own <link>, so the browser fetches them in
 // parallel (CSS @import would chain the requests and delay every page change).
@@ -127,10 +136,11 @@ const STYLESHEETS = [
   'src/stylesheets/page-transitions.css',
 ]
 
-// Browser tab text: the site, then the section, then the project on detail pages
-// ("Parker Roth / Design", "Parker Roth / Design / Project")
+// Browser tab text: the site, then the section, or the project on detail pages
+// ("Parker Roth / Design", "Parker Roth / Project")
 const SITE_TITLE = 'Parker Roth'
-const sectionTitle = key => [SITE_TITLE, NAV.find(item => item.key === key).label].join(' / ')
+const pageTitle = name => `${SITE_TITLE} / ${name}`
+const sectionTitle = key => pageTitle(NAV.find(item => item.key === key).label)
 
 const page = ({ title, active, main }) => `<!doctype html>
 <html lang="en">
@@ -138,6 +148,7 @@ const page = ({ title, active, main }) => `<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${title}</title>
+  <meta name="description" content="${DESCRIPTION}">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -282,7 +293,7 @@ ${items(photo).map(i => `  <li><a class="media-grid__link" href="${detailHref(ph
 for (const category of CATEGORIES) {
   for (const i of items(category)) {
     pages[detailHref(category, i)] = page({
-      title: `${sectionTitle(category.nav)} / ${TITLE}`,
+      title: pageTitle(TITLE),
       active: category.nav,
       main: detail({
         trail: [{ label: category.label, href: category.page }, { label: TITLE }],
