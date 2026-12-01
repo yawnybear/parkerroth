@@ -49,12 +49,11 @@
         <span class="brand__line">Douglas</span>
         <span class="brand__line">Roth</span>
       </a>
-      <button class="btn side-panel__toggle" type="button" popovertarget="site-menu" aria-label="Menu">
-        <span class="side-panel__icon side-panel__icon--open" aria-hidden="true">☰</span>
-        <span class="side-panel__icon side-panel__icon--close" aria-hidden="true">X</span>
+      <button class="btn btn--icon side-panel__toggle" type="button" popovertarget="site-menu" aria-label="Menu">
+        <span class="icon icon--svg side-panel__icon--open" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></span>
+        <span class="icon icon--svg side-panel__icon--close" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span>
       </button>
       <div class="side-panel__menu" id="site-menu" popover>
-        <p class="side-panel__intro side-panel__intro--muted">Crafting thoughtful design, documenting authentic moments, and sharing stories in everything I do.</p>
         <nav class="side-panel__footer" aria-label="Primary">
           <a class="nav-item nav-item--design" href="index.html">
             <svg class="nav-item__outline" aria-hidden="true" focusable="false"><rect class="nav-item__outline-path"/></svg>
@@ -77,98 +76,114 @@
     <div class="app-body">
       <div class="page-content">
         <main class="page-content__main">
+          <h1 class="sr-only">Photo</h1>
           <section class="carousel carousel--full-bleed" data-carousel aria-label="Documentary">
             <header class="content-header content-header--sticky" data-floating-header>
-              <nav class="breadcrumbs" aria-label="Section">
-                <span class="breadcrumbs__label">Documentary</span>
-              </nav>
+              <div class="breadcrumbs">
+                <h2 class="breadcrumbs__label">Documentary</h2>
+              </div>
               <div class="content-header__aside carousel__controls">
-                <button class="btn" type="button" data-carousel-prev aria-label="Previous Documentary">&lt;</button>
-                <button class="btn" type="button" data-carousel-next aria-label="Next Documentary">&gt;</button>
+                <button class="btn btn--icon" type="button" data-carousel-prev aria-label="Previous Documentary"><span class="icon icon--svg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="15 18 9 12 15 6"></polyline></svg></span></button>
+                <button class="btn btn--icon" type="button" data-carousel-next aria-label="Next Documentary"><span class="icon icon--svg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="9 18 15 12 9 6"></polyline></svg></span></button>
               </div>
             </header>
             <ul class="carousel__track" data-carousel-track>
               <li class="carousel__item">
-                <a class="card card--project" href="photo-documentary-charles-mccairn.html">
+                <a class="card" href="photo-documentary-charles-mccairn.html">
                   <img class="card__media" src="assets/images/documentary/charles-mccairn/img_7345-small.webp" alt="">
                   <div class="card__details">
                     <div class="card__heading">
                       <h3 class="card__title">Charles McCairn</h3>
                       <p class="card__description">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
                     </div>
+                    <ul class="card__tags">
+                      <li class="tag">Photographer</li>
+                    </ul>
                   </div>
                 </a>
               </li>
               <li class="carousel__item">
-                <a class="card card--project" href="photo-documentary-emma-hartman.html">
+                <a class="card" href="photo-documentary-emma-hartman.html">
                   <img class="card__media" src="assets/images/documentary/emma-hartman/dscf0224-small.webp" alt="">
                   <div class="card__details">
                     <div class="card__heading">
                       <h3 class="card__title">Emma Hartman</h3>
                       <p class="card__description">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
                     </div>
+                    <ul class="card__tags">
+                      <li class="tag">Photographer</li>
+                    </ul>
                   </div>
                 </a>
               </li>
               <li class="carousel__item">
-                <a class="card card--project" href="photo-documentary-hannah-joy-roth.html">
+                <a class="card" href="photo-documentary-hannah-joy-roth.html">
                   <img class="card__media" src="assets/images/documentary/hannah-joy-roth/img_7194-small.webp" alt="">
                   <div class="card__details">
                     <div class="card__heading">
                       <h3 class="card__title">Hannah Joy Roth</h3>
                       <p class="card__description">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
                     </div>
+                    <ul class="card__tags">
+                      <li class="tag">Photographer</li>
+                    </ul>
                   </div>
                 </a>
               </li>
               <li class="carousel__item">
-                <a class="card card--project" href="photo-documentary-jason-knight.html">
+                <a class="card" href="photo-documentary-jason-knight.html">
                   <img class="card__media" src="assets/images/documentary/jason-knight/dscf7974-small.webp" alt="">
                   <div class="card__details">
                     <div class="card__heading">
                       <h3 class="card__title">Jason Knight</h3>
                       <p class="card__description">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
                     </div>
+                    <ul class="card__tags">
+                      <li class="tag">Photographer</li>
+                    </ul>
                   </div>
                 </a>
               </li>
               <li class="carousel__item">
-                <a class="card card--project" href="photo-documentary-kevin-clinton.html">
+                <a class="card" href="photo-documentary-kevin-clinton.html">
                   <img class="card__media" src="assets/images/documentary/kevin-clinton/dscf7654-small.webp" alt="">
                   <div class="card__details">
                     <div class="card__heading">
                       <h3 class="card__title">Kevin Clinton</h3>
                       <p class="card__description">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
                     </div>
+                    <ul class="card__tags">
+                      <li class="tag">Photographer</li>
+                    </ul>
                   </div>
                 </a>
               </li>
             </ul>
           </section>
-          <section class="page-content__section" aria-label="Film">
+          <section class="page-content__section" aria-label="Street">
             <header class="content-header content-header--sticky" data-floating-header>
-              <nav class="breadcrumbs" aria-label="Section">
-                <span class="breadcrumbs__label">Film</span>
-              </nav>
+              <div class="breadcrumbs">
+                <h2 class="breadcrumbs__label">Street</h2>
+              </div>
             </header>
             <ul class="media-grid media-grid--gallery">
-              <li><a class="media-grid__link" href="photo-01.html" aria-label="Photo 1"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/film/000068890002-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
-              <li><a class="media-grid__link" href="photo-02.html" aria-label="Photo 2"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/film/000068890024-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
-              <li><a class="media-grid__link" href="photo-03.html" aria-label="Photo 3"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/film/000083260015-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
-              <li><a class="media-grid__link" href="photo-04.html" aria-label="Photo 4"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/film/000083260034-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
-              <li><a class="media-grid__link" href="photo-05.html" aria-label="Photo 5"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/film/000083270030-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
-              <li><a class="media-grid__link" href="photo-06.html" aria-label="Photo 6"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/film/000083270031-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
-              <li><a class="media-grid__link" href="photo-07.html" aria-label="Photo 7"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/film/000083270032-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
-              <li><a class="media-grid__link" href="photo-08.html" aria-label="Photo 8"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/film/001141910027-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
-              <li><a class="media-grid__link" href="photo-09.html" aria-label="Photo 9"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/film/001185470002-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
-              <li><a class="media-grid__link" href="photo-10.html" aria-label="Photo 10"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/film/001185470023-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
-              <li><a class="media-grid__link" href="photo-11.html" aria-label="Photo 11"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/film/001264200016-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
-              <li><a class="media-grid__link" href="photo-12.html" aria-label="Photo 12"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/film/001264200017-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
-              <li><a class="media-grid__link" href="photo-13.html" aria-label="Photo 13"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/film/001264200018-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
-              <li><a class="media-grid__link" href="photo-14.html" aria-label="Photo 14"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/film/001264200022-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
-              <li><a class="media-grid__link" href="photo-15.html" aria-label="Photo 15"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/film/001264200035-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
-              <li><a class="media-grid__link" href="photo-16.html" aria-label="Photo 16"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/film/img_1326-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
-              <li><a class="media-grid__link" href="photo-17.html" aria-label="Photo 17"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/film/img_1384-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+              <li><a class="media-grid__link" href="photo-01.html" aria-label="Photo 1"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/street/000068890002-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+              <li><a class="media-grid__link" href="photo-02.html" aria-label="Photo 2"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/street/000068890024-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+              <li><a class="media-grid__link" href="photo-03.html" aria-label="Photo 3"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/street/000083260015-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+              <li><a class="media-grid__link" href="photo-04.html" aria-label="Photo 4"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/street/000083260034-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+              <li><a class="media-grid__link" href="photo-05.html" aria-label="Photo 5"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/street/000083270030-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+              <li><a class="media-grid__link" href="photo-06.html" aria-label="Photo 6"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/street/000083270031-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+              <li><a class="media-grid__link" href="photo-07.html" aria-label="Photo 7"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/street/000083270032-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+              <li><a class="media-grid__link" href="photo-08.html" aria-label="Photo 8"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/street/001141910027-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+              <li><a class="media-grid__link" href="photo-09.html" aria-label="Photo 9"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/street/001185470002-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+              <li><a class="media-grid__link" href="photo-10.html" aria-label="Photo 10"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/street/001185470023-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+              <li><a class="media-grid__link" href="photo-11.html" aria-label="Photo 11"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/street/001264200016-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+              <li><a class="media-grid__link" href="photo-12.html" aria-label="Photo 12"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/street/001264200017-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+              <li><a class="media-grid__link" href="photo-13.html" aria-label="Photo 13"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/street/001264200018-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+              <li><a class="media-grid__link" href="photo-14.html" aria-label="Photo 14"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/street/001264200022-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+              <li><a class="media-grid__link" href="photo-15.html" aria-label="Photo 15"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/street/001264200035-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+              <li><a class="media-grid__link" href="photo-16.html" aria-label="Photo 16"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/street/img_1326-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+              <li><a class="media-grid__link" href="photo-17.html" aria-label="Photo 17"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/street/img_1384-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
             </ul>
           </section>
         </main>
@@ -177,7 +192,7 @@
           <div class="site-footer__credits">
             <p class="site-footer__credit">Designed by a human</p>
             <p class="site-footer__credit">In Greenville, South Carolina</p>
-            <p class="site-footer__credit site-footer__credit--muted">Copyright, 2026</p>
+            <p class="site-footer__credit">Copyright, 2026</p>
           </div>
         </footer>
       </div>

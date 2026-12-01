@@ -1,13 +1,8 @@
-/*
-  Project / photo detail view.
-  Figma: detail "main" frames — header, neutral body with hero, copy blocks and image grids.
-*/
 .project-detail {
   display: flex;
   flex-direction: column;
   gap: var(--op-space-large);
 
-  /* Previous / next buttons, set apart from the X */
   .project-detail__steppers {
     display: flex;
     gap: var(--op-space-2x-small);
@@ -18,33 +13,17 @@
     }
   }
 
-  /* The carousel's chevrons, turned to ^ and v */
-  .project-detail__step-icon {
-    display: block;
-    rotate: 90deg;
-  }
-
   .project-detail__body {
     view-transition-name: project-detail; /* card ⇄ detail morph target (page-transitions.css) */
 
     display: flex;
     flex-direction: column;
-    /* The end padding matches the content's total inline inset (body 40 + copy 20) */
-    padding: var(--op-space-3x-large) var(--op-space-3x-large) 6rem;
+    padding: var(--op-space-3x-large);
     border-radius: var(--pr-radius-xl);
     background-color: var(--pr-color-neutral);
     gap: var(--op-space-large);
 
-    /* Just an image: the same padding on every side (mobile's already is) */
-    &.project-detail__body--image-only,
     &.project-detail__body--viewing {
-      @media (width > 768px) {
-        padding-block-end: var(--op-space-3x-large);
-      }
-    }
-
-    &.project-detail__body--viewing {
-      /* The panel hugs a portrait, which doesn't fill the width */
       &:has(.project-detail__viewer-image--portrait) {
         align-self: flex-start;
         max-inline-size: 100%;
@@ -63,6 +42,8 @@
   }
 
   .project-detail__hero {
+    --_project-detail-hero-focus-on-faces: 50% 15%;
+
     display: block;
     border-radius: var(--pr-radius-m);
     aspect-ratio: 1082 / 400;
@@ -70,19 +51,13 @@
     block-size: auto;
     inline-size: 100%;
     object-fit: cover;
-    object-position: 50% 15%; /* the banner is a wide crop: keep faces in it */
+    object-position: var(--_project-detail-hero-focus-on-faces);
 
-    /* A single photo's page: the whole photo, at its own shape */
     &.project-detail__hero--full {
       aspect-ratio: var(--_project-detail-hero-ratio);
     }
   }
 
-  /*
-    Opened image (src/javascript/image-viewer.js): replaces the body's content and fills
-    its width at the source container's aspect ratio, aligned to the top of the panel.
-    Opening scrolls the page to the top so the header stays attached above it.
-  */
   .project-detail__viewer {
     display: flex;
     align-items: flex-start;
@@ -101,7 +76,6 @@
     background-color: var(--pr-color-beige);
     inline-size: 100%;
 
-    /* Taller than wide: fit the screen's height instead of filling the width */
     &.project-detail__viewer-image--portrait {
       inline-size: calc(80vh * var(--_project-detail-viewer-ratio));
       max-inline-size: 100%;
@@ -115,11 +89,17 @@
     object-fit: cover;
   }
 
-  .project-detail__copy {
+  .project-detail__details {
     display: flex;
     flex-direction: column;
-    padding: var(--op-space-large);
+    gap: var(--op-space-small);
+  }
+
+  .project-detail__heading {
+    display: flex;
+    flex-direction: column;
     gap: var(--op-space-x-small);
+    padding-inline: var(--op-space-small);
   }
 
   .project-detail__title {
@@ -131,15 +111,33 @@
     text-transform: uppercase;
   }
 
+  /*
+    Inline (not flex), so the year follows the name's last word when the name wraps. The
+    margin adds to the space between them, and is on the name so a wrapped year isn't indented.
+  */
+  .project-detail__name {
+    margin-inline-end: var(--op-space-3x-small);
+  }
+
+  .project-detail__year {
+    color: var(--pr-color-sub-text-alt);
+    font-weight: var(--op-font-weight-normal);
+  }
+
   .project-detail__text {
     margin: 0;
-    color: var(--pr-color-text-alt);
+    color: var(--pr-color-sub-text);
     font-size: var(--op-font-medium);
     line-height: normal;
   }
 
-  .project-detail__gallery {
-    padding-inline: var(--op-space-large);
+  .project-detail__tags {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 0;
+    margin: 0;
+    gap: var(--op-space-2x-small);
+    list-style: none;
   }
 
   @media (width <= 768px) {
@@ -147,8 +145,7 @@
       padding: var(--op-space-medium);
     }
 
-    .project-detail__copy,
-    .project-detail__gallery {
+    .project-detail__heading {
       padding-inline: 0;
     }
   }

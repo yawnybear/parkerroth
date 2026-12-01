@@ -1,10 +1,38 @@
-/*
-  Extends the Optics `.card` block.
-  Figma: "card" (direction=inline|block) → .card--project (+ .card--stacked)
-         "card--inlay"                    → .card--inlay
-  Not in Figma: .card--large, a 2x2 project card (see .carousel--two-row).
-*/
 .card {
+  --_op-card-padding: var(--op-space-large);
+  --_op-card-radius: var(--pr-radius-xl);
+  --_op-card-box-shadow: none;
+
+  display: flex;
+  align-items: stretch;
+  padding: var(--_op-card-padding);
+  background-color: var(--pr-color-neutral);
+  color: var(--pr-color-text);
+  gap: var(--op-space-x-large);
+  inline-size: 57.2rem;
+  max-inline-size: 100%;
+  text-decoration: none;
+  transition: var(--pr-hover-scale-transition);
+
+  &:hover,
+  &:focus-visible {
+    transform: scale(var(--pr-hover-scale));
+  }
+
+  &:focus-visible {
+    outline: var(--op-border-width-large) solid var(--pr-color-blue);
+    outline-offset: var(--op-space-3x-small);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:hover,
+    &:focus-visible {
+      transform: none;
+    }
+  }
+
   .card__media {
     flex-shrink: 0;
     overflow: hidden;
@@ -18,7 +46,11 @@
   .card__details {
     display: flex;
     min-inline-size: 0;
+    flex: 1;
     flex-direction: column;
+    justify-content: space-between;
+    padding-block-start: var(--op-space-2x-small); /* leaves room for a two-line title */
+    gap: var(--op-space-small);
   }
 
   .card__heading {
@@ -30,17 +62,23 @@
   .card__title {
     margin: 0;
     color: var(--pr-color-text);
-    font-size: var(--op-font-medium);
+    font-size: var(--op-font-2x-large);
     font-weight: var(--op-font-weight-semi-bold);
-    line-height: normal;
+    line-height: 1.1;
     text-transform: uppercase;
   }
 
+  /* At most three lines high, then an ellipsis (max-block-size alone can't add one) */
   .card__description {
+    display: -webkit-box;
+    overflow: hidden;
     margin: 0;
-    color: var(--pr-color-text-alt);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    color: var(--pr-color-sub-text);
     font-size: var(--op-font-medium);
     font-weight: var(--op-font-weight-normal);
+    line-clamp: 3;
     line-height: normal;
   }
 
@@ -54,123 +92,54 @@
     list-style: none;
   }
 
-  /* Project card — horizontal (Figma direction=inline) by default */
-  &.card--project {
-    --_op-card-padding: var(--op-space-large);
-    --_op-card-radius: var(--pr-radius-xl);
-    --_op-card-box-shadow: none;
+  /* The picture on top */
+  &.card--large {
+    flex-direction: column;
+    block-size: 100%;
+    gap: var(--op-space-medium);
+    inline-size: min(57.2rem, 100vw - var(--pr-page-gutter) * 2);
 
-    display: flex;
-    align-items: stretch;
-    padding: var(--_op-card-padding);
-    background-color: var(--pr-color-neutral);
-    color: var(--pr-color-text);
-    gap: var(--op-space-x-large);
-    inline-size: 57.2rem;
-    max-inline-size: 100%;
-    text-decoration: none;
-    transition: var(--pr-hover-scale-transition);
-
-    /* Grows slightly to signal it's clickable (large and stacked cards alike) */
-    &:hover,
-    &:focus-visible {
-      transform: scale(var(--pr-hover-scale));
-    }
-
-    &:focus-visible {
-      outline: var(--op-border-width-large) solid var(--pr-color-blue);
-      outline-offset: var(--op-space-3x-small);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
-
-      &:hover,
-      &:focus-visible {
-        transform: none;
-      }
+    .card__media {
+      aspect-ratio: 2; /* the same height on every card; the details take up the difference */
+      block-size: auto;
+      inline-size: 100%;
     }
 
     .card__details {
-      flex: 1;
-      justify-content: space-between;
-      padding-block-start: var(--op-space-medium);
-      gap: var(--op-space-small);
+      padding-block-start: 0;
     }
 
-    .card__title {
-      font-size: var(--op-font-2x-large);
-      line-height: 1.1;
+    .card__heading {
+      padding-inline: var(--op-space-x-small);
     }
+  }
 
-    .card__description {
-      display: -webkit-box;
-      overflow: hidden;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 4;
-      line-clamp: 4;
-    }
-
-    /* 2x2: as wide as a horizontal card and two high, with its picture on top */
-    &.card--large {
+  /* No room beside the picture on phones: default cards stack too */
+  @media (width <= 768px) {
+    &:not(.card--small) {
       flex-direction: column;
       block-size: 100%;
       gap: var(--op-space-medium);
       inline-size: min(57.2rem, 100vw - var(--pr-page-gutter) * 2);
 
       .card__media {
-        flex: 1 0 auto;
         aspect-ratio: 2;
         block-size: auto;
         inline-size: 100%;
       }
 
       .card__details {
-        flex: none;
-        padding-block-start: 0;
-      }
-
-      .card__description {
-        -webkit-line-clamp: 5;
-        line-clamp: 5;
-      }
-    }
-
-    /* Vertical project card (Figma direction=block) */
-    &.card--stacked {
-      display: inline-flex;
-      flex-direction: column;
-      gap: var(--op-space-small);
-      inline-size: auto;
-
-      .card__details {
-        justify-content: flex-start;
         padding-block-start: 0;
       }
 
       .card__heading {
         padding-inline: var(--op-space-x-small);
       }
-
-      .card__title {
-        font-size: var(--op-font-medium);
-        line-height: normal;
-      }
     }
   }
 
-  /* Compact project summary row */
-  &.card--inlay {
-    --_op-card-radius: var(--pr-radius-m);
-    --_op-card-box-shadow: none;
-
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: var(--op-space-medium) var(--op-space-large);
-    background-color: var(--pr-color-neutral);
-    color: var(--pr-color-text);
-    gap: var(--op-space-x-small);
-    opacity: 0.9;
+  /* Just the picture */
+  &.card--small {
+    inline-size: fit-content;
   }
 }

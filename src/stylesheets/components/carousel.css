@@ -1,8 +1,3 @@
-/*
-  Horizontally scrolling row of cards with prev/next controls.
-  Figma: "row" (header + row-body). The header is an Optics .content-header.
-  Behaviour: src/javascript/carousel.js
-*/
 .carousel {
   --_carousel-bleed: 0rem;
 
@@ -16,8 +11,10 @@
 
   .carousel__track {
     display: flex;
-    align-items: flex-start;
+    align-items: stretch;
     padding: var(--_carousel-hover-room) var(--_carousel-bleed);
+    /* Only room for the last card's hover grow, so a row whose cards are all in view doesn't scroll */
+    padding-inline-end: min(var(--_carousel-hover-room), var(--_carousel-bleed));
     margin: calc(var(--_carousel-hover-room) * -1) calc(var(--_carousel-bleed) * -1);
     gap: var(--op-space-medium);
     list-style: none;
@@ -38,20 +35,6 @@
     scroll-snap-align: start;
   }
 
-  /* Two rows of cards, filled column by column; a large card takes a whole column */
-  &.carousel--two-row .carousel__track {
-    display: grid;
-    align-items: stretch;
-    grid-auto-columns: max-content;
-    grid-auto-flow: column;
-    grid-template-rows: repeat(2, auto);
-
-    .carousel__item--large {
-      grid-row: span 2;
-    }
-  }
-
-  /* Prev/next buttons (mixed onto .content-header__aside); hidden unless the row overflows */
   .carousel__controls {
     display: none;
   }
@@ -60,19 +43,10 @@
     display: flex;
   }
 
-  /*
-    Lets the track run through the page gutters on both sides, so scrolled cards
-    are clipped by the side panel and the viewport edge rather than the content
-    column. At rest the first card still lines up with the header.
-  */
   &.carousel--full-bleed {
     --_carousel-bleed: var(--pr-page-gutter);
 
-    /*
-      Inner-shadow style fade as cards scroll behind the side panel. A mask (not an
-      inset box-shadow, which paints beneath child content) fades the cards across the
-      start gutter; at rest the first card sits just past it, so it stays fully opaque.
-    */
+    /* A mask, because an inset box-shadow would paint beneath the cards */
     .carousel__track {
       mask-image: linear-gradient(to right, transparent, #000 var(--_carousel-bleed));
     }

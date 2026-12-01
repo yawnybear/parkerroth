@@ -3,7 +3,8 @@
 //   → assets/images/documentary/<project>/<name>.webp        up to 1800px
 //     assets/images/documentary/<project>/<name>-small.webp  up to 800px
 // and of the video stills, from assets/videos to assets/images/videos (only the wide
-// ones, in 16-9 folders; the other crops aren't used on the site),
+// ones: those in 16-9 folders, after-action and rivals-reunited; the other
+// crops aren't used on the site),
 // and lists them with their sizes in assets/images/photos.json, which build-pages.js
 // reads. Metadata (camera, dates) is left out of the copies.
 //
@@ -18,7 +19,7 @@ const execFile = promisify(require('child_process').execFile)
 const ROOT = path.join(__dirname, '..')
 const SOURCES = [
   { dir: path.join(ROOT, 'assets/photos'), prefix: '', wanted: () => true },
-  { dir: path.join(ROOT, 'assets/videos'), prefix: 'videos', wanted: file => file.includes('/16-9/') },
+  { dir: path.join(ROOT, 'assets/videos'), prefix: 'videos', wanted: file => file.includes('/16-9/') || /^(after-action|rivals-reunited)\//.test(file) },
 ]
 const OUTPUT = path.join(ROOT, 'assets/images')
 const MANIFEST = path.join(OUTPUT, 'photos.json')

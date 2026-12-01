@@ -20,5 +20,8 @@
   "dependencies": {
     "@rolemodel/optics": "^2.6.1"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "feather-icons": "^4.29.2"
+  }
 }

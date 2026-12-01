@@ -49,12 +49,11 @@
         <span class="brand__line">Douglas</span>
         <span class="brand__line">Roth</span>
       </a>
-      <button class="btn side-panel__toggle" type="button" popovertarget="site-menu" aria-label="Menu">
-        <span class="side-panel__icon side-panel__icon--open" aria-hidden="true">☰</span>
-        <span class="side-panel__icon side-panel__icon--close" aria-hidden="true">X</span>
+      <button class="btn btn--icon side-panel__toggle" type="button" popovertarget="site-menu" aria-label="Menu">
+        <span class="icon icon--svg side-panel__icon--open" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></span>
+        <span class="icon icon--svg side-panel__icon--close" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span>
       </button>
       <div class="side-panel__menu" id="site-menu" popover>
-        <p class="side-panel__intro side-panel__intro--muted">Crafting thoughtful design, documenting authentic moments, and sharing stories in everything I do.</p>
         <nav class="side-panel__footer" aria-label="Primary">
           <a class="nav-item nav-item--design" href="index.html">
             <svg class="nav-item__outline" aria-hidden="true" focusable="false"><rect class="nav-item__outline-path"/></svg>
@@ -86,35 +85,42 @@
               </nav>
               <div class="content-header__aside">
                 <div class="project-detail__steppers" role="group" aria-label="Gallery" data-image-steppers hidden>
-                  <button class="btn" type="button" data-image-step="prev" aria-label="Previous image"><span class="project-detail__step-icon" aria-hidden="true">&lt;</span></button>
-                  <button class="btn" type="button" data-image-step="next" aria-label="Next image"><span class="project-detail__step-icon" aria-hidden="true">&gt;</span></button>
+                  <button class="btn btn--icon" type="button" data-image-step="prev" aria-label="Previous image"><span class="icon icon--svg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="18 15 12 9 6 15"></polyline></svg></span></button>
+                  <button class="btn btn--icon" type="button" data-image-step="next" aria-label="Next image"><span class="icon icon--svg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
                 </div>
-                <a class="btn" href="video.html" data-close aria-label="Close">X</a>
+                <a class="btn btn--icon" href="video.html" data-close aria-label="Close"><span class="icon icon--svg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span></a>
               </div>
             </header>
             <div class="project-detail__body">
               <div class="project-detail__content">
                 <a class="video-embed" href="https://vimeo.com/901367541" data-vimeo="901367541" data-title="Origin: Creators of the Carolinas" aria-label="Play Origin: Creators of the Carolinas">
-                  <img class="video-embed__poster" src="assets/images/videos/brandon-ray-cole/16-9/origin_poster_2-1_alt.webp" width="1800" height="900" alt="">
-                  <span class="btn btn--large video-embed__play" aria-hidden="true">Play</span>
+                  <img class="video-embed__poster" src="assets/images/videos/origin_cotc/brandon-ray-cole/16-9/origin_poster_2-1_alt.webp" width="1800" height="900" alt="">
+                  <span class="btn btn--icon btn--large video-embed__play" aria-hidden="true"><span class="icon icon--svg video-embed__triangle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></span></span>
                 </a>
-                <div class="project-detail__copy">
-                  <h1 class="project-detail__title">Origin: Creators of the Carolinas</h1>
-                  <p class="project-detail__text">A tenth-generation potter who rediscovers his craft, a painter who uncovers ancient lineage through his art, and a sculpture artist who regenerates legacy in everything she creates. Generations in the making, experience stories of origin from Brandon Ray Cole, Onicas Gaddis, and Yuri Tsuzuki.</p>
+                <div class="project-detail__details">
+                  <div class="project-detail__heading">
+                    <h1 class="project-detail__title"><span class="project-detail__name">Origin: Creators of the Carolinas</span> <span class="project-detail__year">2024</span></h1>
+                    <p class="project-detail__text">A tenth-generation potter who rediscovers his craft, a painter who uncovers ancient lineage through his art, and a sculpture artist who regenerates legacy in everything she creates. Generations in the making, experience stories of origin from Brandon Ray Cole, Onicas Gaddis, and Yuri Tsuzuki.</p>
+                  </div>
+                  <ul class="project-detail__tags">
+                    <li class="tag">Director</li>
+                    <li class="tag">Producer</li>
+                    <li class="tag">Editor</li>
+                  </ul>
                 </div>
                 <ul class="media-grid media-grid--inset media-grid--cinema project-detail__gallery">
-                  <li><a class="media-grid__link" href="?image=1" data-image-index="1" aria-label="Image 1" data-image-src="assets/images/videos/brandon-ray-cole/16-9/brandon-ray-cole_still_01.webp" data-image-ratio="2.0000"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/brandon-ray-cole/16-9/brandon-ray-cole_still_01-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
-                  <li><a class="media-grid__link" href="?image=2" data-image-index="2" aria-label="Image 2" data-image-src="assets/images/videos/brandon-ray-cole/16-9/brandon-ray-cole_still_02.webp" data-image-ratio="2.0000"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/brandon-ray-cole/16-9/brandon-ray-cole_still_02-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
-                  <li><a class="media-grid__link" href="?image=3" data-image-index="3" aria-label="Image 3" data-image-src="assets/images/videos/brandon-ray-cole/16-9/brandon-ray-cole_still_03.webp" data-image-ratio="2.0000"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/brandon-ray-cole/16-9/brandon-ray-cole_still_03-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
-                  <li><a class="media-grid__link" href="?image=4" data-image-index="4" aria-label="Image 4" data-image-src="assets/images/videos/brandon-ray-cole/16-9/brandon-ray-cole_still_04.webp" data-image-ratio="2.0000"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/brandon-ray-cole/16-9/brandon-ray-cole_still_04-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
-                  <li><a class="media-grid__link" href="?image=5" data-image-index="5" aria-label="Image 5" data-image-src="assets/images/videos/onicas-gaddis/16-9/onicas-gaddis_still_01.webp" data-image-ratio="2.0000"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/onicas-gaddis/16-9/onicas-gaddis_still_01-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
-                  <li><a class="media-grid__link" href="?image=6" data-image-index="6" aria-label="Image 6" data-image-src="assets/images/videos/onicas-gaddis/16-9/onicas-gaddis_still_02.webp" data-image-ratio="2.0000"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/onicas-gaddis/16-9/onicas-gaddis_still_02-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
-                  <li><a class="media-grid__link" href="?image=7" data-image-index="7" aria-label="Image 7" data-image-src="assets/images/videos/onicas-gaddis/16-9/onicas-gaddis_still_03.webp" data-image-ratio="2.0000"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/onicas-gaddis/16-9/onicas-gaddis_still_03-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
-                  <li><a class="media-grid__link" href="?image=8" data-image-index="8" aria-label="Image 8" data-image-src="assets/images/videos/onicas-gaddis/16-9/onicas-gaddis_still_04.webp" data-image-ratio="2.0000"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/onicas-gaddis/16-9/onicas-gaddis_still_04-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
-                  <li><a class="media-grid__link" href="?image=9" data-image-index="9" aria-label="Image 9" data-image-src="assets/images/videos/yuri-tsuzuki/16-9/yuri-tsuzuki_still_01.webp" data-image-ratio="2.0000"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/yuri-tsuzuki/16-9/yuri-tsuzuki_still_01-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
-                  <li><a class="media-grid__link" href="?image=10" data-image-index="10" aria-label="Image 10" data-image-src="assets/images/videos/yuri-tsuzuki/16-9/yuri-tsuzuki_still_02.webp" data-image-ratio="2.0000"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/yuri-tsuzuki/16-9/yuri-tsuzuki_still_02-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
-                  <li><a class="media-grid__link" href="?image=11" data-image-index="11" aria-label="Image 11" data-image-src="assets/images/videos/yuri-tsuzuki/16-9/yuri-tsuzuki_still_03.webp" data-image-ratio="2.0000"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/yuri-tsuzuki/16-9/yuri-tsuzuki_still_03-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
-                  <li><a class="media-grid__link" href="?image=12" data-image-index="12" aria-label="Image 12" data-image-src="assets/images/videos/yuri-tsuzuki/16-9/yuri-tsuzuki_still_04.webp" data-image-ratio="2.0000"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/yuri-tsuzuki/16-9/yuri-tsuzuki_still_04-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+                  <li><a class="media-grid__link" href="?image=1" data-image-index="1" aria-label="Image 1" data-image-src="assets/images/videos/origin_cotc/brandon-ray-cole/16-9/brandon-ray-cole_still_01.webp" data-image-ratio="2.0000"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/origin_cotc/brandon-ray-cole/16-9/brandon-ray-cole_still_01-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+                  <li><a class="media-grid__link" href="?image=2" data-image-index="2" aria-label="Image 2" data-image-src="assets/images/videos/origin_cotc/brandon-ray-cole/16-9/brandon-ray-cole_still_02.webp" data-image-ratio="2.0000"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/origin_cotc/brandon-ray-cole/16-9/brandon-ray-cole_still_02-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+                  <li><a class="media-grid__link" href="?image=3" data-image-index="3" aria-label="Image 3" data-image-src="assets/images/videos/origin_cotc/brandon-ray-cole/16-9/brandon-ray-cole_still_03.webp" data-image-ratio="2.0000"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/origin_cotc/brandon-ray-cole/16-9/brandon-ray-cole_still_03-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+                  <li><a class="media-grid__link" href="?image=4" data-image-index="4" aria-label="Image 4" data-image-src="assets/images/videos/origin_cotc/brandon-ray-cole/16-9/brandon-ray-cole_still_04.webp" data-image-ratio="2.0000"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/origin_cotc/brandon-ray-cole/16-9/brandon-ray-cole_still_04-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+                  <li><a class="media-grid__link" href="?image=5" data-image-index="5" aria-label="Image 5" data-image-src="assets/images/videos/origin_cotc/onicas-gaddis/16-9/onicas-gaddis_still_01.webp" data-image-ratio="2.0000"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/origin_cotc/onicas-gaddis/16-9/onicas-gaddis_still_01-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+                  <li><a class="media-grid__link" href="?image=6" data-image-index="6" aria-label="Image 6" data-image-src="assets/images/videos/origin_cotc/onicas-gaddis/16-9/onicas-gaddis_still_02.webp" data-image-ratio="2.0000"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/origin_cotc/onicas-gaddis/16-9/onicas-gaddis_still_02-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+                  <li><a class="media-grid__link" href="?image=7" data-image-index="7" aria-label="Image 7" data-image-src="assets/images/videos/origin_cotc/onicas-gaddis/16-9/onicas-gaddis_still_03.webp" data-image-ratio="2.0000"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/origin_cotc/onicas-gaddis/16-9/onicas-gaddis_still_03-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+                  <li><a class="media-grid__link" href="?image=8" data-image-index="8" aria-label="Image 8" data-image-src="assets/images/videos/origin_cotc/onicas-gaddis/16-9/onicas-gaddis_still_04.webp" data-image-ratio="2.0000"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/origin_cotc/onicas-gaddis/16-9/onicas-gaddis_still_04-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+                  <li><a class="media-grid__link" href="?image=9" data-image-index="9" aria-label="Image 9" data-image-src="assets/images/videos/origin_cotc/yuri-tsuzuki/16-9/yuri-tsuzuki_still_01.webp" data-image-ratio="2.0000"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/origin_cotc/yuri-tsuzuki/16-9/yuri-tsuzuki_still_01-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+                  <li><a class="media-grid__link" href="?image=10" data-image-index="10" aria-label="Image 10" data-image-src="assets/images/videos/origin_cotc/yuri-tsuzuki/16-9/yuri-tsuzuki_still_02.webp" data-image-ratio="2.0000"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/origin_cotc/yuri-tsuzuki/16-9/yuri-tsuzuki_still_02-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+                  <li><a class="media-grid__link" href="?image=11" data-image-index="11" aria-label="Image 11" data-image-src="assets/images/videos/origin_cotc/yuri-tsuzuki/16-9/yuri-tsuzuki_still_03.webp" data-image-ratio="2.0000"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/origin_cotc/yuri-tsuzuki/16-9/yuri-tsuzuki_still_03-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+                  <li><a class="media-grid__link" href="?image=12" data-image-index="12" aria-label="Image 12" data-image-src="assets/images/videos/origin_cotc/yuri-tsuzuki/16-9/yuri-tsuzuki_still_04.webp" data-image-ratio="2.0000"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/origin_cotc/yuri-tsuzuki/16-9/yuri-tsuzuki_still_04-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
                 </ul>
               </div>
             </div>
@@ -125,7 +131,7 @@
           <div class="site-footer__credits">
             <p class="site-footer__credit">Designed by a human</p>
             <p class="site-footer__credit">In Greenville, South Carolina</p>
-            <p class="site-footer__credit site-footer__credit--muted">Copyright, 2026</p>
+            <p class="site-footer__credit">Copyright, 2026</p>
           </div>
         </footer>
       </div>

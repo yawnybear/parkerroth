@@ -1,19 +1,6 @@
-/*
-  Primary navigation link with a media icon.
-  Figma: "nav" state=default|hover|active.
-  One continuous motion from hover to selection:
-  - Hover / keyboard focus (unselected items): grows, with a neutral fill.
-  - Selecting (pressed, or .nav-item--selecting set by src/javascript/nav-select.js until
-    the page changes): the solid accent outline fades in first, then the item scales back
-    to its original size and the fill turns beige.
-  - Selected (.nav-item--active): that same end state; it doesn't react to hover.
-  The outline is an SVG rect (.nav-item__outline-path) sized in CSS to the item's box.
-*/
 .nav-item {
   --_nav-item-accent-color: var(--pr-color-blue);
-  /* Hover in/out: every property on one timing (matches the shared hover scale) */
   --_nav-item-motion: 160ms ease-out;
-  /* Selecting: show the line, then settle back to the original size */
   --_nav-item-select-fill-duration: 140ms;
   --_nav-item-select-fill: var(--_nav-item-select-fill-duration) ease-out;
   --_nav-item-select-settle: 160ms ease-out;
@@ -25,7 +12,7 @@
   border-radius: var(--pr-radius-m);
   color: var(--pr-color-text);
   font-size: var(--op-font-small);
-  font-weight: var(--op-font-weight-normal); /* medium once selecting / selected */
+  font-weight: var(--op-font-weight-normal);
   gap: var(--op-space-x-small);
   line-height: normal;
   text-decoration: none;
@@ -44,7 +31,6 @@
     min-inline-size: 0;
   }
 
-  /* Outline overlay; geometry is set in CSS so it always matches the item's box */
   .nav-item__outline {
     position: absolute;
     overflow: visible;
@@ -54,7 +40,6 @@
     pointer-events: none;
   }
 
-  /* Solid accent line, shown only while selecting / selected */
   .nav-item__outline-path {
     x: 0.5px;
     y: 0.5px;
@@ -68,17 +53,12 @@
     transition: opacity var(--_nav-item-motion);
   }
 
-  /* Hover / focus on unselected items not being selected: grow, neutral fill */
   &:not(.nav-item--active, .nav-item--selecting, :active):is(:hover, :focus-visible) {
     background-color: var(--pr-color-neutral);
     transform: scale(var(--pr-hover-scale));
   }
 
-  /*
-    Selecting or selected: the solid line appears first (while still at the hovered
-    size), then the item scales back to its original size and the fill turns beige.
-    These transitions apply only on the way into this state.
-  */
+  /* These transitions apply only on the way into this state: the line first, then the item settles */
   &:active,
   &.nav-item--selecting,
   &.nav-item--active {
@@ -101,7 +81,6 @@
     }
   }
 
-  /* Figma mobile "side-panel": full-width items with larger labels and icon gap */
   @media (width <= 768px) {
     font-size: var(--op-font-x-large);
     gap: var(--op-space-small);

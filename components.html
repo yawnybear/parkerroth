@@ -34,17 +34,9 @@
     <main class="component-gallery__main">
 
       <section class="component-gallery__section">
-        <h2 class="component-gallery__heading">card--inlay</h2>
-        <article class="card card--inlay">
-          <h3 class="card__title">Project name</h3>
-          <p class="card__description">Description</p>
-        </article>
-      </section>
-
-      <section class="component-gallery__section">
-        <h2 class="component-gallery__heading">card--project / card--project card--stacked</h2>
+        <h2 class="component-gallery__heading">card / card--large / card--small</h2>
         <div class="component-gallery__stack">
-          <article class="card card--project">
+          <article class="card">
             <div class="card__media"></div>
             <div class="card__details">
               <div class="card__heading">
@@ -54,23 +46,26 @@
               <ul class="card__tags">
                 <li class="tag">Tag 1</li>
                 <li class="tag">Tag 1</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="card card--large">
+            <div class="card__media"></div>
+            <div class="card__details">
+              <div class="card__heading">
+                <h3 class="card__title">Name</h3>
+                <p class="card__description">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+              </div>
+              <ul class="card__tags">
+                <li class="tag">Tag 1</li>
                 <li class="tag">Tag 1</li>
               </ul>
             </div>
           </article>
 
-          <article class="card card--project card--stacked">
+          <article class="card card--small">
             <div class="card__media"></div>
-            <div class="card__details">
-              <div class="card__heading">
-                <h3 class="card__title">Name</h3>
-              </div>
-              <ul class="card__tags">
-                <li class="tag">Tag 1</li>
-                <li class="tag">Tag 1</li>
-                <li class="tag">Tag 1</li>
-              </ul>
-            </div>
           </article>
         </div>
       </section>
@@ -100,18 +95,18 @@
         <section class="component-gallery__section">
           <h2 class="component-gallery__heading">btn</h2>
           <div class="component-gallery__stack">
-            <button class="btn" type="button" disabled aria-label="Previous">&lt;</button>
-            <button class="btn" type="button" aria-label="Previous">&lt;</button>
-            <button class="btn btn--active" type="button" aria-label="Previous">&lt;</button>
+            <button class="btn btn--icon" type="button" disabled aria-label="Previous"><span class="icon icon--svg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="15 18 9 12 15 6"></polyline></svg></span></button>
+            <button class="btn btn--icon" type="button" aria-label="Previous"><span class="icon icon--svg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="15 18 9 12 15 6"></polyline></svg></span></button>
+            <button class="btn btn--icon btn--active" type="button" aria-label="Previous"><span class="icon icon--svg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="15 18 9 12 15 6"></polyline></svg></span></button>
           </div>
         </section>
 
         <section class="component-gallery__section">
           <h2 class="component-gallery__heading">btn--small / btn--medium / btn--large</h2>
           <div class="component-gallery__stack">
-            <button class="btn btn--small" type="button" aria-label="Previous">&lt;</button>
-            <button class="btn btn--medium" type="button" aria-label="Previous">&lt;</button>
-            <button class="btn btn--large" type="button" aria-label="Previous">&lt;</button>
+            <button class="btn btn--icon btn--small" type="button" aria-label="Previous"><span class="icon icon--svg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="15 18 9 12 15 6"></polyline></svg></span></button>
+            <button class="btn btn--icon btn--medium" type="button" aria-label="Previous"><span class="icon icon--svg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="15 18 9 12 15 6"></polyline></svg></span></button>
+            <button class="btn btn--icon btn--large" type="button" aria-label="Previous"><span class="icon icon--svg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="15 18 9 12 15 6"></polyline></svg></span></button>
           </div>
         </section>
 
@@ -119,7 +114,6 @@
           <h2 class="component-gallery__heading">tag</h2>
           <div class="component-gallery__stack">
             <span class="tag">Tag 1</span>
-            <span class="tag tag--medium">Tag 1</span>
           </div>
         </section>
 
@@ -157,8 +151,8 @@
             <a class="breadcrumbs__link" href="#first">First</a>
           </nav>
           <div class="content-header__aside">
-            <button class="btn" type="button" disabled aria-label="Previous">&lt;</button>
-            <button class="btn" type="button" disabled aria-label="Next">&gt;</button>
+            <button class="btn btn--icon" type="button" disabled aria-label="Previous"><span class="icon icon--svg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="15 18 9 12 15 6"></polyline></svg></span></button>
+            <button class="btn btn--icon" type="button" disabled aria-label="Next"><span class="icon icon--svg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="9 18 15 12 9 6"></polyline></svg></span></button>
           </div>
         </header>
         <header class="content-header">
@@ -168,7 +162,7 @@
             <span class="breadcrumbs__text" aria-current="page">Second</span>
           </nav>
           <div class="content-header__aside">
-            <button class="btn" type="button" disabled aria-label="Close">X</button>
+            <button class="btn btn--icon" type="button" disabled aria-label="Close"><span class="icon icon--svg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span></button>
           </div>
         </header>
       </section>
@@ -190,7 +184,7 @@
           <div class="site-footer__credits">
             <p class="site-footer__credit">Designed by a human</p>
             <p class="site-footer__credit">In Greenville, South Carolina</p>
-            <p class="site-footer__credit site-footer__credit--muted">Copyright, 2026</p>
+            <p class="site-footer__credit">Copyright, 2026</p>
           </div>
         </footer>
       </section>
@@ -203,12 +197,11 @@
           <span class="brand__line">Douglas</span>
           <span class="brand__line">Roth</span>
         </a>
-        <button class="btn side-panel__toggle" type="button" popovertarget="site-menu" aria-label="Menu">
-          <span class="side-panel__icon side-panel__icon--open" aria-hidden="true">☰</span>
-          <span class="side-panel__icon side-panel__icon--close" aria-hidden="true">X</span>
+        <button class="btn btn--icon side-panel__toggle" type="button" popovertarget="site-menu" aria-label="Menu">
+          <span class="icon icon--svg side-panel__icon--open" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></span>
+          <span class="icon icon--svg side-panel__icon--close" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span>
         </button>
         <div class="side-panel__menu" id="site-menu" popover>
-          <p class="side-panel__intro side-panel__intro--muted">Crafting thoughtful design, documenting authentic moments, and sharing stories in everything I do.</p>
           <nav class="side-panel__footer" aria-label="Primary">
             <a class="nav-item nav-item--story nav-item--active" href="#overview" aria-current="page">
               <svg class="nav-item__outline" aria-hidden="true" focusable="false"><rect class="nav-item__outline-path"/></svg>

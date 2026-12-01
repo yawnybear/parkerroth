@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Parker Roth / After Action</title>
+  <meta name="description" content="Crafting thoughtful design, documenting authentic moments, and sharing stories in everything I do.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="node_modules/@rolemodel/optics/dist/css/optics+no_icons.css">
+  <link rel="stylesheet" href="src/stylesheets/tokens.css">
+  <link rel="stylesheet" href="src/stylesheets/base.css">
+  <link rel="stylesheet" href="src/stylesheets/optics-overrides/card.css">
+  <link rel="stylesheet" href="src/stylesheets/optics-overrides/tag.css">
+  <link rel="stylesheet" href="src/stylesheets/optics-overrides/button.css">
+  <link rel="stylesheet" href="src/stylesheets/optics-overrides/breadcrumbs.css">
+  <link rel="stylesheet" href="src/stylesheets/optics-overrides/content-header.css">
+  <link rel="stylesheet" href="src/stylesheets/optics-overrides/side-panel.css">
+  <link rel="stylesheet" href="src/stylesheets/components/media-icon.css">
+  <link rel="stylesheet" href="src/stylesheets/components/nav-item.css">
+  <link rel="stylesheet" href="src/stylesheets/components/brand.css">
+  <link rel="stylesheet" href="src/stylesheets/components/site-footer.css">
+  <link rel="stylesheet" href="src/stylesheets/components/page-content.css">
+  <link rel="stylesheet" href="src/stylesheets/components/carousel.css">
+  <link rel="stylesheet" href="src/stylesheets/components/media-grid.css">
+  <link rel="stylesheet" href="src/stylesheets/components/project-detail.css">
+  <link rel="stylesheet" href="src/stylesheets/components/video-embed.css">
+  <link rel="stylesheet" href="src/stylesheets/page-transitions.css">
+  <link rel="expect" href="#page-end" blocking="render">
+  <script src="src/javascript/page-transitions.js"></script>
+  <script src="src/javascript/soft-navigation.js" defer></script>
+  <script src="src/javascript/nav-select.js" defer></script>
+  <script src="src/javascript/menu.js" defer></script>
+  <script src="src/javascript/carousel.js" defer></script>
+  <script src="src/javascript/floating-header.js" defer></script>
+  <script src="src/javascript/image-viewer.js" defer></script>
+  <script src="src/javascript/video-embed.js" defer></script>
+  <script src="src/javascript/page-stepper.js" defer></script>
+  <script src="src/javascript/keyboard.js" defer></script>
+  <script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a.nav-item"},"eagerness":"moderate"}]}</script>
+</head>
+<body>
+  <div class="app-with-sidebar">
+    <header class="side-panel">
+      <a class="brand side-panel__brand" href="index.html">
+        <span class="brand__line">Parker</span>
+        <span class="brand__line">Douglas</span>
+        <span class="brand__line">Roth</span>
+      </a>
+      <button class="btn btn--icon side-panel__toggle" type="button" popovertarget="site-menu" aria-label="Menu">
+        <span class="icon icon--svg side-panel__icon--open" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></span>
+        <span class="icon icon--svg side-panel__icon--close" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span>
+      </button>
+      <div class="side-panel__menu" id="site-menu" popover>
+        <nav class="side-panel__footer" aria-label="Primary">
+          <a class="nav-item nav-item--design" href="index.html">
+            <svg class="nav-item__outline" aria-hidden="true" focusable="false"><rect class="nav-item__outline-path"/></svg>
+            <span class="media-icon media-icon--design" aria-hidden="true"><img class="media-icon__image" src="assets/icons/design.svg" width="33.0337" height="26.4886" alt=""></span>
+            <span class="nav-item__label">Design</span>
+          </a>
+          <a class="nav-item nav-item--video nav-item--active" href="video.html" aria-current="page">
+            <svg class="nav-item__outline" aria-hidden="true" focusable="false"><rect class="nav-item__outline-path"/></svg>
+            <span class="media-icon media-icon--video" aria-hidden="true"><img class="media-icon__image" src="assets/icons/video.svg" width="38.8075" height="25.9164" alt=""></span>
+            <span class="nav-item__label">Video</span>
+          </a>
+          <a class="nav-item nav-item--photo" href="photo.html">
+            <svg class="nav-item__outline" aria-hidden="true" focusable="false"><rect class="nav-item__outline-path"/></svg>
+            <span class="media-icon media-icon--photo" aria-hidden="true"><img class="media-icon__image" src="assets/icons/photo.svg" width="39.9305" height="26.3003" alt=""></span>
+            <span class="nav-item__label">Photo</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+    <div class="app-body">
+      <div class="page-content">
+        <main class="page-content__main">
+          <article class="project-detail">
+            <header class="content-header content-header--sticky" data-floating-header>
+              <nav class="breadcrumbs" aria-label="Breadcrumb">
+                <a class="breadcrumbs__link" href="video.html">Documentary</a>
+                <span class="breadcrumbs__separator" aria-hidden="true">/</span>
+                <span class="breadcrumbs__text" aria-current="page">After Action</span>
+              </nav>
+              <div class="content-header__aside">
+                <a class="btn btn--icon" href="video.html" data-close aria-label="Close"><span class="icon icon--svg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span></a>
+              </div>
+            </header>
+            <div class="project-detail__body">
+              <div class="project-detail__content">
+                <a class="video-embed" href="https://www.afteractionshow.org/" target="_blank" rel="noopener" aria-label="Play After Action on afteractionshow.org (opens in a new tab)">
+                  <img class="video-embed__poster" src="assets/images/videos/after-action/evok5rr-background-ybb0xqj.webp" width="1200" height="630" alt="">
+                  <span class="btn btn--icon btn--large video-embed__play" aria-hidden="true"><span class="icon icon--svg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg></span></span>
+                </a>
+                <div class="project-detail__details">
+                  <div class="project-detail__heading">
+                    <h1 class="project-detail__title"><span class="project-detail__name">After Action</span> <span class="project-detail__year">2023</span></h1>
+                    <p class="project-detail__text">Hosted by Air Force combat veteran Stacy Pearsall, “After Action” reveals the experiences of 21 diverse veterans from across the country. Conversations about life before, during and after action provide a deeper appreciation for those who’ve served.</p>
+                  </div>
+                  <ul class="project-detail__tags">
+                    <li class="tag">Editor</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </article>
+        </main>
+        <footer class="site-footer page-content__footer">
+          <a class="brand brand--initials" href="index.html" aria-label="Parker Douglas Roth">PdR</a>
+          <div class="site-footer__credits">
+            <p class="site-footer__credit">Designed by a human</p>
+            <p class="site-footer__credit">In Greenville, South Carolina</p>
+            <p class="site-footer__credit">Copyright, 2026</p>
+          </div>
+        </footer>
+      </div>
+    </div>
+  </div>
+  <span id="page-end" hidden></span>
+</body>
+</html>

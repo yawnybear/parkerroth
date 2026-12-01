@@ -1,13 +1,9 @@
-/*
-  A Vimeo video: its poster with a play button, replaced by the player when pressed
-  (src/javascript/video-embed.js). Sits where a project's banner does.
-*/
 .video-embed {
   position: relative;
   display: block;
   overflow: hidden;
   border-radius: var(--pr-radius-m);
-  aspect-ratio: 2;
+  aspect-ratio: var(--_video-embed-ratio, 2); /* set inline, per video */
   background-color: #000;
   inline-size: 100%;
 
@@ -32,11 +28,14 @@
     position: absolute;
     margin: auto;
     block-size: fit-content;
-    inline-size: fit-content;
     inset: 0;
   }
 
-  /* The whole poster is the button: it shows the button's hover grow */
+  /* A triangle's weight is left of its box's center, so it looks off-center without this */
+  .video-embed__triangle {
+    translate: 0.05em;
+  }
+
   &:hover,
   &:focus-visible {
     .video-embed__play {

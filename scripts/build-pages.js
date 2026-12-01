@@ -5,10 +5,11 @@
 // lists the same stylesheets.)
 const fs = require('fs')
 const path = require('path')
+const FEATHER = require('feather-icons/dist/icons.json')
 const ROOT = path.join(__dirname, '..')
 const PHOTOS = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/images/photos.json'), 'utf8'))
 
-// The side panel's intro, and every page's meta description
+// Every page's meta description
 const DESCRIPTION = 'Crafting thoughtful design, documenting authentic moments, and sharing stories in everything I do.'
 
 const LOREM = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.'
@@ -34,20 +35,26 @@ const mediaIcon = type => {
   return `<span class="media-icon media-icon--${type}" aria-hidden="true"><img class="media-icon__image" src="assets/icons/${src}" width="${w}" height="${h}" alt=""></span>`
 }
 
+// A Feather icon (feathericons.com), inlined so it needs no icon font or extra request. Its
+// size comes from the button it's in (button.css). The nav's own icons are mediaIcon().
+const icon = (name, className = '') => {
+  if (!FEATHER[name]) throw new Error(`no Feather icon "${name}"`)
+  return `<span class="icon icon--svg${className && ` ${className}`}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">${FEATHER[name]}</svg></span>`
+}
+
 // The site's one header: a sidebar on desktop; on mobile a pinned bar whose button opens
-// __menu (description + nav), a native popover (side-panel.css, menu.js)
+// __menu (the nav), a native popover (side-panel.css, menu.js)
 const sidePanel = active => `<header class="side-panel">
   <a class="brand side-panel__brand" href="index.html">
     <span class="brand__line">Parker</span>
     <span class="brand__line">Douglas</span>
     <span class="brand__line">Roth</span>
   </a>
-  <button class="btn side-panel__toggle" type="button" popovertarget="site-menu" aria-label="Menu">
-    <span class="side-panel__icon side-panel__icon--open" aria-hidden="true">☰</span>
-    <span class="side-panel__icon side-panel__icon--close" aria-hidden="true">X</span>
+  <button class="btn btn--icon side-panel__toggle" type="button" popovertarget="site-menu" aria-label="Menu">
+    ${icon('menu', 'side-panel__icon--open')}
+    ${icon('x', 'side-panel__icon--close')}
   </button>
   <div class="side-panel__menu" id="site-menu" popover>
-    <p class="side-panel__intro side-panel__intro--muted">${DESCRIPTION}</p>
     <nav class="side-panel__footer" aria-label="Primary">
 ${NAV.map(item => {
   const isActive = item.key === active
@@ -61,49 +68,46 @@ ${NAV.map(item => {
   </div>
 </header>`
 
-const tags = () => `<ul class="card__tags">
-  <li class="tag">Tag 1</li>
-  <li class="tag">Tag 1</li>
-  <li class="tag">Tag 1</li>
-</ul>`
+// A project's tags (its roles), on its card and its page
+const PLACEHOLDER_TAGS = ['Tag 1', 'Tag 1']
+const tagList = (className, tags) => tags.length ? `<ul class="${className}">
+${tags.map(tag => `  <li class="tag">${tag}</li>`).join('\n')}
+</ul>` : ''
 
 // A card's picture: the project's cover photo, or a blank placeholder
 const cardMedia = (cover, size = 'small') => cover
   ? `<img class="card__media" src="${cover[size]}" alt="">`
   : '<div class="card__media"></div>'
 
-const projectCard = ({ name, href, cover, description = LOREM, large = false, withTags = false }) => `<a class="card card--project${large ? ' card--large' : ''}" href="${href}">
+// summary: shorter copy for the card, when the description is too long for it
+const projectCard = ({ name, href, cover, description = LOREM, summary = description, large = false, tags = [] }) => `<a class="card${large ? ' card--large' : ''}" href="${href}">
   ${cardMedia(cover, large ? 'large' : 'small')}
   <div class="card__details">
     <div class="card__heading">
       <h3 class="card__title">${name}</h3>
-      <p class="card__description">${description}</p>
+      <p class="card__description">${summary}</p>
     </div>
-${withTags ? indent(tags(), 4) + '\n' : ''}  </div>
+${tags.length ? indent(tagList('card__tags', tags), 4) + '\n' : ''}  </div>
 </a>`
 
 // Small cards show no visible title; the name is the link's accessible label instead.
-const stackedCard = ({ name, href, cover, withTags = false }) => `<a class="card card--project card--stacked" href="${href}" aria-label="${name}">
+const smallCard = ({ name, href, cover }) => `<a class="card card--small" href="${href}" aria-label="${name}">
   ${cardMedia(cover)}
-${withTags ? `  <div class="card__details">
-${indent(tags(), 4)}
-  </div>
-` : ''}</a>`
+</a>`
 
-// A labelled row of cards; its header floats once it scrolls out of view. With a large
-// (2x2) card, it is two rows: regular cards stack in pairs beside it.
-const carousel = ({ label, cards }) => `<section class="carousel carousel--full-bleed${cards.some(c => c.large) ? ' carousel--two-row' : ''}" data-carousel aria-label="${label}">
+// A labelled row of cards; its header floats once it scrolls out of view.
+const carousel = ({ label, cards }) => `<section class="carousel carousel--full-bleed" data-carousel aria-label="${label}">
   <header class="content-header content-header--sticky" data-floating-header>
-    <nav class="breadcrumbs" aria-label="Section">
-      <span class="breadcrumbs__label">${label}</span>
-    </nav>
+    <div class="breadcrumbs">
+      <h2 class="breadcrumbs__label">${label}</h2>
+    </div>
     <div class="content-header__aside carousel__controls">
-      <button class="btn" type="button" data-carousel-prev aria-label="Previous ${label}">&lt;</button>
-      <button class="btn" type="button" data-carousel-next aria-label="Next ${label}">&gt;</button>
+      <button class="btn btn--icon" type="button" data-carousel-prev aria-label="Previous ${label}">${icon('chevron-left')}</button>
+      <button class="btn btn--icon" type="button" data-carousel-next aria-label="Next ${label}">${icon('chevron-right')}</button>
     </div>
   </header>
   <ul class="carousel__track" data-carousel-track>
-${cards.map(c => `    <li class="carousel__item${c.large ? ' carousel__item--large' : ''}">\n${indent(c.html, 6)}\n    </li>`).join('\n')}
+${cards.map(card => `    <li class="carousel__item">\n${indent(card, 6)}\n    </li>`).join('\n')}
   </ul>
 </section>`
 
@@ -114,9 +118,9 @@ const gridItem = photo => `<span class="media-grid__item">${photo ? `<img class=
 // header is stuck at a time.
 const gallery = ({ label, projects }) => `<section class="page-content__section" aria-label="${label}">
   <header class="content-header content-header--sticky" data-floating-header>
-    <nav class="breadcrumbs" aria-label="Section">
-      <span class="breadcrumbs__label">${label}</span>
-    </nav>
+    <div class="breadcrumbs">
+      <h2 class="breadcrumbs__label">${label}</h2>
+    </div>
   </header>
   <ul class="media-grid media-grid--gallery">
 ${projects.map(({ href, name, cover }) => `    <li><a class="media-grid__link" href="${href}" aria-label="${name}">${gridItem(cover)}</a></li>`).join('\n')}
@@ -128,7 +132,7 @@ const siteFooter = `<footer class="site-footer page-content__footer">
   <div class="site-footer__credits">
     <p class="site-footer__credit">Designed by a human</p>
     <p class="site-footer__credit">In Greenville, South Carolina</p>
-    <p class="site-footer__credit site-footer__credit--muted">Copyright, 2026</p>
+    <p class="site-footer__credit">Copyright, 2026</p>
   </div>
 </footer>`
 
@@ -147,7 +151,7 @@ const SCRIPTS = ['soft-navigation', 'nav-select', 'menu', 'carousel', 'floating-
 // Stylesheets in cascade order. Each is its own <link>, so the browser fetches them in
 // parallel (CSS @import would chain the requests and delay every page change).
 const STYLESHEETS = [
-  // Optics core (no icon font: this project uses its own SVG media icons)
+  // Optics core (no icon font: icons are inline SVGs, see icon() and mediaIcon())
   'node_modules/@rolemodel/optics/dist/css/optics+no_icons.css',
   // Project tokens + Optics token overrides, base element styles
   'src/stylesheets/tokens.css',
@@ -164,7 +168,9 @@ const STYLESHEETS = [
 // ("Parker Roth / Design", "Parker Roth / Project")
 const SITE_TITLE = 'Parker Roth'
 const pageTitle = name => `${SITE_TITLE} / ${name}`
-const sectionTitle = key => pageTitle(NAV.find(item => item.key === key).label)
+const sectionLabel = key => NAV.find(item => item.key === key).label
+const sectionTitle = key => pageTitle(sectionLabel(key))
+const pageHeading = key => `<h1 class="sr-only">${sectionLabel(key)}</h1>\n`
 
 const page = ({ title, active, main }) => `<!doctype html>
 <html lang="en">
@@ -208,38 +214,38 @@ const breadcrumbTrail = trail => trail.map((crumb, i) => i === trail.length - 1
   : `      <a class="breadcrumbs__link" href="${crumb.href}">${crumb.label}</a>
       <span class="breadcrumbs__separator" aria-hidden="true">/</span>`).join('\n')
 
-// Previous / next buttons beside the X. The chevrons are the carousel's, turned.
-const STEPS = { prev: ['Previous', '&lt;'], next: ['Next', '&gt;'] }
-const stepIcon = glyph => `<span class="project-detail__step-icon" aria-hidden="true">${glyph}</span>`
+// Previous / next buttons beside the X
+const STEPS = { prev: ['Previous', 'chevron-up'], next: ['Next', 'chevron-down'] }
 
 const stepperGroup = (buttons, attributes = '') => `<div class="project-detail__steppers" role="group" aria-label="Gallery"${attributes}>
 ${buttons.map(button => `  ${button}`).join('\n')}
 </div>`
 
 // A project's images: image-viewer.js shows these while an image is open and wires them
-const imageSteppers = () => stepperGroup(Object.entries(STEPS).map(([step, [label, glyph]]) =>
-  `<button class="btn" type="button" data-image-step="${step}" aria-label="${label} image">${stepIcon(glyph)}</button>`), ' data-image-steppers hidden')
+const imageSteppers = () => stepperGroup(Object.entries(STEPS).map(([step, [label, iconName]]) =>
+  `<button class="btn btn--icon" type="button" data-image-step="${step}" aria-label="${label} image">${icon(iconName)}</button>`), ' data-image-steppers hidden')
 
 // A gallery where each photo is its own page: links to its neighbours, disabled at the ends
-const pageSteppers = neighbours => stepperGroup(Object.entries(STEPS).map(([step, [label, glyph]]) => {
+const pageSteppers = neighbours => stepperGroup(Object.entries(STEPS).map(([step, [label, iconName]]) => {
   const to = neighbours[step]
   return to
-    ? `<a class="btn" href="${to.href}" data-page-step="${step}" data-preload="${to.cover.large}" aria-label="${label} photo">${stepIcon(glyph)}</a>`
-    : `<button class="btn" type="button" data-page-step="${step}" aria-label="${label} photo" disabled>${stepIcon(glyph)}</button>`
+    ? `<a class="btn btn--icon" href="${to.href}" data-page-step="${step}" data-preload="${to.cover.large}" aria-label="${label} photo">${icon(iconName)}</a>`
+    : `<button class="btn btn--icon" type="button" data-page-step="${step}" aria-label="${label} photo" disabled>${icon(iconName)}</button>`
 }))
 
-const detail = ({ trail, closeHref, body, neighbours, imageOnly = false }) => {
+// name: the page's (hidden) heading, when its body has none
+const detail = ({ name, trail, closeHref, body, neighbours }) => {
   const steppers = neighbours ? pageSteppers(neighbours) : body.includes('data-image-index') ? imageSteppers() : ''
   return `<article class="project-detail">
-  <header class="content-header content-header--sticky" data-floating-header>
+${body.includes('<h1') ? '' : `  <h1 class="sr-only">${name}</h1>\n`}  <header class="content-header content-header--sticky" data-floating-header>
     <nav class="breadcrumbs" aria-label="Breadcrumb">
 ${breadcrumbTrail(trail)}
     </nav>
     <div class="content-header__aside">
-${steppers ? indent(steppers, 6) + '\n' : ''}      <a class="btn" href="${closeHref}" data-close aria-label="Close">X</a>
+${steppers ? indent(steppers, 6) + '\n' : ''}      <a class="btn btn--icon" href="${closeHref}" data-close aria-label="Close">${icon('x')}</a>
     </div>
   </header>
-  <div class="project-detail__body${imageOnly ? ' project-detail__body--image-only' : ''}">
+  <div class="project-detail__body">
     <div class="project-detail__content">
 ${indent(numberImages(body), 6)}
     </div>
@@ -247,9 +253,12 @@ ${indent(numberImages(body), 6)}
 </article>`
 }
 
-const copy = (title, text = LOREM_LONG) => `<div class="project-detail__copy">
-${title ? `  <h1 class="project-detail__title">${title}</h1>\n` : ''}  <p class="project-detail__text">${text}</p>
-</div>`
+// Structured like a card's details: a heading (title and text), then the tags
+const copy = ({ name, year, description = LOREM_LONG, tags = [] }) => `<div class="project-detail__details">
+  <div class="project-detail__heading">
+${name ? `    <h1 class="project-detail__title">${year ? `<span class="project-detail__name">${name}</span> <span class="project-detail__year">${year}</span>` : name}</h1>\n` : ''}    <p class="project-detail__text">${description}</p>
+  </div>
+${tags.length ? indent(tagList('project-detail__tags', tags), 2) + '\n' : ''}</div>`
 
 // Image links carry a __IMG__ placeholder; detail() numbers them in page order
 // ("Image 1", "Image 2", …). Opening one shows it in place (image-viewer.js).
@@ -261,9 +270,15 @@ const hero = () => '<div class="project-detail__hero"></div>'
 const heroPhoto = (photo, name) => `<img class="project-detail__hero" src="${photo.large}" alt="${name}">`
 // A Vimeo video in the banner's place: its poster, until video-embed.js swaps in the player
 // (so nothing loads from Vimeo before that). Without JS it links to Vimeo.
-const vimeo = ({ id, poster }, name) => `<a class="video-embed" href="https://vimeo.com/${id}" data-vimeo="${id}" data-title="${name}" aria-label="Play ${name}">
+// ratio: the video's own, when it isn't 2:1
+const vimeo = ({ id, poster, ratio }, name) => `<a class="video-embed"${ratio ? ` style="--_video-embed-ratio: ${ratio}"` : ''} href="https://vimeo.com/${id}" data-vimeo="${id}" data-title="${name}" aria-label="Play ${name}">
   <img class="video-embed__poster" src="${poster.large}" width="${poster.width}" height="${poster.height}" alt="">
-  <span class="btn btn--large video-embed__play" aria-hidden="true">Play</span>
+  <span class="btn btn--icon btn--large video-embed__play" aria-hidden="true">${icon('play', 'video-embed__triangle')}</span>
+</a>`
+// A video that can't be embedded: opens its page on another site in a new tab,
+// so its button is an arrow rather than a play triangle.
+const externalVideo = ({ url, site, poster }, name) => `<a class="video-embed" href="${url}" target="_blank" rel="noopener" aria-label="Play ${name} on ${site} (opens in a new tab)">
+${poster ? `  <img class="video-embed__poster" src="${poster.large}" width="${poster.width}" height="${poster.height}" alt="">\n` : ''}  <span class="btn btn--icon btn--large video-embed__play" aria-hidden="true">${icon('arrow-up-right')}</span>
 </a>`
 // Uncropped, for pages that are a single photo. The ratio holds its space before it loads,
 // so transitions into the page know its final size.
@@ -304,60 +319,132 @@ const documentaryProjects = Object.keys(PHOTOS).filter(folder => folder.startsWi
   const photos = PHOTOS[folder]
   const cover = COVERS[slug] ? photos.find(photo => path.basename(photo.large, '.webp') === COVERS[slug]) : photos[0]
   if (!cover) throw new Error(`COVERS: no photo "${COVERS[slug]}" in ${folder}`)
-  return { name: NAMES[slug] ?? titleCase(slug), href: `photo-documentary-${slug}.html`, cover, photos }
+  return { name: NAMES[slug] ?? titleCase(slug), href: `photo-documentary-${slug}.html`, tags: ['Photographer'], cover, photos }
 })
 
-// Film: every photo is its own page, numbered in the breadcrumb
-const filmProjects = PHOTOS.film.map((photo, i) => ({ name: `Photo ${i + 1}`, crumb: String(i + 1), href: `photo-${pad(i + 1)}.html`, cover: photo }))
+// Street: every photo is its own page, numbered in the breadcrumb
+const streetProjects = PHOTOS.street.map((photo, i) => ({ name: `Photo ${i + 1}`, crumb: String(i + 1), href: `photo-${pad(i + 1)}.html`, cover: photo }))
 
-// Video projects: a Vimeo video and its stills (assets/videos)
+// Video projects: a Vimeo video, or a link to one elsewhere, and its stills (assets/videos)
 const findPhoto = file => {
   const photo = Object.values(PHOTOS).flat().find(p => p.large === `assets/images/videos/${file}.webp`)
   if (!photo) throw new Error(`no still "${file}"`)
   return photo
 }
+const originSummary = 'A tenth-generation potter who rediscovers his craft, a painter who uncovers ancient lineage through his art, and a sculpture artist who regenerates legacy in everything she creates.'
 const origin = {
   name: 'Origin: Creators of the Carolinas',
   href: 'documentary-origin.html',
-  description: 'A tenth-generation potter who rediscovers his craft, a painter who uncovers ancient lineage through his art, and a sculpture artist who regenerates legacy in everything she creates. Generations in the making, experience stories of origin from Brandon Ray Cole, Onicas Gaddis, and Yuri Tsuzuki.',
+  summary: originSummary,
+  description: `${originSummary} Generations in the making, experience stories of origin from Brandon Ray Cole, Onicas Gaddis, and Yuri Tsuzuki.`,
+  year: '2024',
+  tags: ['Director', 'Producer', 'Editor'],
   large: true,
-  cover: findPhoto('brandon-ray-cole/16-9/origin_poster_2-1'),
-  video: { id: '901367541', poster: findPhoto('brandon-ray-cole/16-9/origin_poster_2-1_alt') },
+  cover: findPhoto('origin_cotc/brandon-ray-cole/16-9/origin_poster_2-1'),
+  video: { id: '901367541', poster: findPhoto('origin_cotc/brandon-ray-cole/16-9/origin_poster_2-1_alt') },
   photos: ['brandon-ray-cole', 'onicas-gaddis', 'yuri-tsuzuki'].flatMap(artist =>
-    PHOTOS[`videos/${artist}/16-9`].filter(photo => photo.large.includes('_still_'))),
+    PHOTOS[`videos/origin_cotc/${artist}/16-9`].filter(photo => photo.large.includes('_still_'))),
 }
+
+// On ESPN, which has no embeddable player
+const rivals = {
+  name: 'Coach K &amp; Roy Williams: Rivals Reunited',
+  href: 'documentary-rivals-reunited.html',
+  description: 'Two of the most successful NCAA basketball coaches in history, Mike Krzyzewski and Roy Williams, meet for a rare in-depth conversation, something they never did together during their coaching careers at Duke and North Carolina.',
+  year: '2024',
+  tags: ['Assistant Editor'],
+  large: true,
+  cover: findPhoto('rivals-reunited/rivals-reunited'),
+  video: { url: 'https://www.espn.com/watch/player/_/id/4289687', site: 'ESPN', poster: findPhoto('rivals-reunited/rivals-reunited') },
+}
+
+const afterAction = {
+  name: 'After Action',
+  href: 'documentary-after-action.html',
+  description: 'Hosted by Air Force combat veteran Stacy Pearsall, “After Action” reveals the experiences of 21 diverse veterans from across the country. Conversations about life before, during and after action provide a deeper appreciation for those who’ve served.',
+  year: '2023',
+  tags: ['Editor'],
+  large: true,
+  cover: findPhoto('after-action/evok5rr-background-ybb0xqj'),
+  video: { url: 'https://www.afteractionshow.org/', site: 'afteractionshow.org', poster: findPhoto('after-action/evok5rr-background-ybb0xqj') },
+}
+
+// Its video plays on the site's own page. No stills yet: add a cover and a video.poster.
+const breakaway = {
+  name: 'NHL Breakaway',
+  href: 'documentary-nhl-breakaway.html',
+  year: '2023',
+  tags: ['Editor'],
+  large: true,
+  video: { url: 'https://nhlbreakaway.com/onboarding', site: 'nhlbreakaway.com' },
+}
+
+// Placeholder content for now
+const propertyIntel = { name: 'PropertyIntel', href: 'product-propertyintel.html' }
+
+// On Vimeo; the still is its thumbnail there, and the year its upload's
+const hitPlay = {
+  name: 'Hit Play',
+  href: 'experimental-hit-play.html',
+  description: 'A struggling father. An estranged daughter. A vengeful friend. Their lives mysteriously torn apart, just to come crashing together again. Advisory: This film contains language, violence, and some alcohol use.',
+  year: '2019',
+  tags: ['Writer', 'Director', 'Editor'],
+  cover: findPhoto('experimental/16-9/hit-play'),
+  video: { id: '350512336', ratio: '1920 / 817', poster: findPhoto('experimental/16-9/hit-play') },
+}
+
+// Experimental films on Vimeo (vimeo.com/parkerroth), newest first, after Hit Play; their
+// stills are Vimeo's thumbnails. The year is when the film was published there.
+const experimental = [
+  { slug: 'drive', id: '498835577', year: '2021', ratio: '1920 / 816',
+    description: 'Experimental film shot in Greenville, SC. Captured with Fujifilm X-T4. Edited with Premiere Pro. Graded with FilmConvert.' },
+  { slug: 'drift', id: '292044295', year: '2018', ratio: '16 / 9',
+    description: 'Experimental film shot in Peoria, IL. Captured with Canon C100 and Phantom 4 Pro. Edited with Premiere Pro. Graded with FilmConvert.' },
+  { slug: 'bloom', id: '270793954', year: '2018', ratio: '16 / 9',
+    description: 'Experimental film shot in Morton, IL. Captured with Canon C100. Edited with Premiere Pro. Graded with FilmConvert.' },
+  { slug: 'light', id: '236871303', year: '2017', ratio: '16 / 9',
+    description: 'Experimental film shot in Peoria, IL. Captured with Canon C100. Edited with Premiere Pro. Graded with FilmConvert.' },
+  { slug: 'magnify', id: '185271509', year: '2016', ratio: '16 / 9',
+    description: 'Filmed in Milwaukee, Wisconsin.' },
+].map(({ slug, id, year, ratio, description }) => {
+  const still = findPhoto(`experimental/16-9/${slug}`)
+  return { name: titleCase(slug), href: `experimental-${slug}.html`, description, year, cover: still, video: { id, ratio, poster: still } }
+})
 
 const placeholders = (key, count) =>
   Array.from({ length: count }, (_, i) => ({ name: TITLE, href: `${key}-${pad(i + 1)}.html` }))
 
 // label: section label + breadcrumb category; page: the listing it lives on.
-// card: 'inline' (large) or 'stacked' (small) in a row, or 'tile' in a gallery; tags: which cards show tags.
-// count: placeholder projects, or projects: real ones ({ name, href, cover, photos }; large: a 2x2 card).
-// body: the detail page's layout, given the project; imageOnly: it is just one image.
+// card: 'default' or 'small' (just a picture) in a row, or 'tile' in a gallery; tags: which cards show placeholder tags.
+// count: placeholder projects, or projects: real ones ({ name, href, cover, photos }; large: a card with its picture on top;
+// summary: the card's own copy; tags: its roles; year: shown on its page).
+// body: the detail page's layout, given the project.
 const CATEGORIES = [
-  { key: 'product', label: 'Product', page: 'index.html', nav: 'design', count: 3, card: 'inline', tags: [3],
-    body: () => [hero(), copy(TITLE), grid(3), copy(null), grid(3)] },
-  { key: 'brand', label: 'Brand', page: 'index.html', nav: 'design', count: 5, card: 'stacked',
-    body: () => [hero(), copy(TITLE), grid(3)] },
-  { key: 'documentary', label: 'Documentary', page: 'video.html', nav: 'video', projects: [origin, ...placeholders('documentary', 3)], card: 'inline', tags: [4],
-    body: ({ name, description, video, photos }) => video
-      ? [vimeo(video, name), copy(name, description), photoGrid(photos, ['cinema'])]
-      : [hero(), copy(name), grid(9, ['widescreen'])] },
-  { key: 'experimental', label: 'Experimental', page: 'video.html', nav: 'video', count: 5, card: 'stacked', tags: 'all',
-    body: () => [hero(), copy(TITLE), grid(3, ['widescreen'])] },
-  { key: 'photo-documentary', label: 'Documentary', page: 'photo.html', nav: 'photo', projects: documentaryProjects, card: 'inline',
-    body: ({ name, cover, photos }) => [heroPhoto(cover, name), copy(name), photoGrid(photos)] },
-  { key: 'photo', label: 'Film', page: 'photo.html', nav: 'photo', projects: filmProjects, card: 'tile',
-    body: ({ name, cover }) => [fullPhoto(cover, name)], imageOnly: true },
+  { key: 'product', label: 'Product', page: 'index.html', nav: 'design', projects: [propertyIntel, ...placeholders('product', 3)], card: 'default', tags: [4],
+    body: project => [hero(), copy(project), grid(3), copy({}), grid(3)] },
+  { key: 'brand', label: 'Brand', page: 'index.html', nav: 'design', count: 5, card: 'small',
+    body: project => [hero(), copy(project), grid(3)] },
+  { key: 'design-experimental', label: 'Experimental', page: 'index.html', nav: 'design', count: 5, card: 'small',
+    body: project => [hero(), copy(project), grid(3)] },
+  { key: 'documentary', label: 'Documentary', page: 'video.html', nav: 'video', projects: [origin, afterAction, rivals, breakaway], card: 'default',
+    body: project => [
+      project.video.id ? vimeo(project.video, project.name) : externalVideo(project.video, project.name),
+      copy(project),
+      ...(project.photos ? [photoGrid(project.photos, ['cinema'])] : []),
+    ] },
+  { key: 'experimental', label: 'Experimental', page: 'video.html', nav: 'video', projects: [hitPlay, ...experimental], card: 'small',
+    body: project => [vimeo(project.video, project.name), copy(project)] },
+  { key: 'photo-documentary', label: 'Documentary', page: 'photo.html', nav: 'photo', projects: documentaryProjects, card: 'default',
+    body: project => [heroPhoto(project.cover, project.name), copy(project), photoGrid(project.photos)] },
+  { key: 'photo', label: 'Street', page: 'photo.html', nav: 'photo', projects: streetProjects, card: 'tile',
+    body: ({ name, cover }) => [fullPhoto(cover, name)] },
 ]
 
-const projectsOf = category => category.projects ?? placeholders(category.key, category.count)
 const hasTags = (category, i) => category.tags === 'all' || (category.tags || []).includes(i)
+const projectsOf = category => (category.projects ?? placeholders(category.key, category.count)).map((project, i) =>
+  ({ ...project, tags: project.tags ?? (hasTags(category, i + 1) ? PLACEHOLDER_TAGS : []) }))
 
-const cardsFor = category => projectsOf(category).map((project, i) => {
-  const card = category.card === 'stacked' ? stackedCard : projectCard
-  return { large: project.large, html: card({ ...project, withTags: hasTags(category, i + 1) }) }
-})
+const cardsFor = category => projectsOf(category).map(project => (category.card === 'small' ? smallCard : projectCard)(project))
 const rowsFor = page => CATEGORIES.filter(c => c.page === page && c.card !== 'tile').map(c => ({ label: c.label, cards: cardsFor(c) }))
 const galleriesFor = page => CATEGORIES.filter(c => c.page === page && c.card === 'tile').map(c => ({ label: c.label, projects: projectsOf(c) }))
 
@@ -365,19 +452,19 @@ const pages = {
   'index.html': page({
     title: sectionTitle('design'),
     active: 'design',
-    main: rowsFor('index.html').map(carousel).join('\n'),
+    main: pageHeading('design') + rowsFor('index.html').map(carousel).join('\n'),
   }),
 
   'video.html': page({
     title: sectionTitle('video'),
     active: 'video',
-    main: rowsFor('video.html').map(carousel).join('\n'),
+    main: pageHeading('video') + rowsFor('video.html').map(carousel).join('\n'),
   }),
 
   'photo.html': page({
     title: sectionTitle('photo'),
     active: 'photo',
-    main: [...rowsFor('photo.html').map(carousel), ...galleriesFor('photo.html').map(gallery)].join('\n'),
+    main: pageHeading('photo') + [...rowsFor('photo.html').map(carousel), ...galleriesFor('photo.html').map(gallery)].join('\n'),
   }),
 }
 
@@ -388,10 +475,10 @@ for (const category of CATEGORIES) {
       title: pageTitle(project.name),
       active: category.nav,
       main: detail({
+        name: project.name,
         trail: [{ label: category.label, href: category.page }, { label: project.crumb ?? project.name }],
         closeHref: category.page,
         body: category.body(project).join('\n'),
-        imageOnly: category.imageOnly,
         neighbours: category.card === 'tile' ? { prev: projects[i - 1], next: projects[i + 1] } : null,
       }),
     })

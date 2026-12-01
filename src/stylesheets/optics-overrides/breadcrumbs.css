@@ -1,12 +1,7 @@
-/*
-  Overrides the Optics `.breadcrumbs` base.
-  Figma: "breadcrumb" step=first|second.
-  Adds .breadcrumbs__separator (Optics has no separator element) and
-  .breadcrumbs__label for a single, non-clickable crumb.
-*/
 .breadcrumbs {
   --_op-breadcrumbs-font-size-small: var(--op-font-small);
   --_op-breadcrumbs-font-size-large: var(--op-font-small);
+  --_breadcrumbs-shrink-before-current: 99999;
 
   align-items: center;
   gap: var(--op-space-2x-small);
@@ -29,31 +24,24 @@
   }
 
   .breadcrumbs__link {
-    flex-shrink: 99999; /* so the current crumb doesn't lose even a fraction of a pixel */
+    flex-shrink: var(--_breadcrumbs-shrink-before-current);
+    color: var(--pr-color-sub-text-alt);
+    font-weight: var(--op-font-weight-normal);
     min-inline-size: 2.4rem;
+
+    &:hover {
+      color: var(--pr-color-text);
+    }
   }
 
   .breadcrumbs__separator {
     flex-shrink: 0;
   }
 
-  /* Unselected crumbs are de-emphasised; the current crumb (__text) keeps full weight */
-  .breadcrumbs__link {
-    color: var(--pr-color-text-muted);
-    font-weight: var(--op-font-weight-normal);
-
-    &:hover {
-      color: var(--pr-color-text-alt);
-    }
-  }
-
-  /*
-    __label: a lone, non-clickable crumb (e.g. a listing section label); looks like a
-    link at rest. __separator: the "/" between crumbs.
-  */
   .breadcrumbs__label,
   .breadcrumbs__separator {
-    color: var(--pr-color-text-muted);
+    margin: 0;
+    color: var(--pr-color-sub-text-alt);
     font-size: var(--__op-breadcrumbs-font-size);
     font-weight: var(--op-font-weight-normal);
   }

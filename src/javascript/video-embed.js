@@ -18,6 +18,7 @@ PageContent.onLoad((main, signal) => {
 
       const embed = document.createElement('div')
       embed.className = 'video-embed'
+      embed.style.cssText = poster.style.cssText // its ratio
       embed.append(player)
       poster.replaceWith(embed)
       player.focus({ preventScroll: true })

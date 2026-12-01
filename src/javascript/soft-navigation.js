@@ -143,8 +143,8 @@
       currentPath = toPath
       document.title = page.title
       main.innerHTML = page.html
+      restorePosition(saved) // first, so behaviours (e.g. the floating headers) start from it
       setups.forEach(setup => setup(main, content.signal))
-      restorePosition(saved)
       // Closing a detail page: the card it was opened from takes the morph name
       toCard = cardFor(fromPath, toPath) ?? null
       if (toCard) toCard.style.viewTransitionName = VT_NAME

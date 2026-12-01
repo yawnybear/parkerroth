@@ -1,4 +1,3 @@
-/* Demo-only layout for components.html — not part of the component library. */
 .component-gallery {
   display: grid;
   padding: var(--op-space-3x-large);
@@ -51,7 +50,6 @@
     inline-size: 20.2rem;
   }
 
-  /* Pins the nav-item hover state (grow, neutral fill) for preview */
   .component-gallery__hover-preview {
     background-color: var(--pr-color-neutral);
     transform: scale(var(--pr-hover-scale));

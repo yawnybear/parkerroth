@@ -1,27 +1,11 @@
-/*
-  Overrides the Optics `.btn` base.
-  Figma: "button" state=default  → .btn
-                  state=inactive → .btn:disabled / .btn--disabled (Optics already applies 0.4 opacity)
-                  state=active   → .btn--active
-         Sizes:   button--small  → .btn--small  (40px; the desktop default)
-                  button--medium → .btn--medium (48px; the mobile default)
-                  button--large  → .btn--large  (56px)
-
-  An unsized .btn is small on desktop and medium at the mobile breakpoint. A size
-  modifier pins the size at every width.
-
-  Optics sizes buttons through private properties (--__op-btn-*) and forces every
-  button to its "large" size under 768px. Its public API can't express three sizes plus a
-  responsive default, so the private properties are set here, on selectors as specific
-  as Optics' own, for every size.
-*/
+/* Optics' public API can't express three sizes plus a responsive default, so its private --__op-btn-* properties are set here, on selectors as specific as its own */
 .btn {
-  /* Figma button--small; medium and large scale it (radius and padding 1.2× / 1.4×) */
   --_btn-height: 4rem;
   --_btn-font-size: var(--op-font-medium);
   --_btn-padding-block: var(--op-space-2x-small);
   --_btn-padding-inline: var(--op-space-small);
   --_btn-radius: var(--pr-radius-m);
+  --_btn-icon-size: 2rem;
 
   &,
   &.btn--small,
@@ -37,7 +21,7 @@
   box-shadow: none;
   color: var(--pr-color-text);
   line-height: normal;
-  min-inline-size: var(--_btn-height); /* square when the label is a single glyph */
+  min-inline-size: var(--_btn-height);
   text-transform: uppercase;
   /*
     Optics' --op-transition-input is `all 120ms ease-in`, which would also animate size
@@ -59,6 +43,7 @@
     --_btn-padding-block: 0.48rem;
     --_btn-padding-inline: 1.44rem;
     --_btn-radius: 1.92rem;
+    --_btn-icon-size: 2.4rem;
   }
 
   &.btn--large {
@@ -67,9 +52,9 @@
     --_btn-padding-block: 0.56rem;
     --_btn-padding-inline: 1.68rem;
     --_btn-radius: 2.24rem;
+    --_btn-icon-size: 2.8rem;
   }
 
-  /* Unsized buttons step up to medium on small screens (touch targets) */
   @media (width <= 768px) {
     &:not(.btn--small, .btn--medium, .btn--large) {
       --_btn-height: var(--pr-button-height-medium);
@@ -77,10 +62,16 @@
       --_btn-padding-block: 0.48rem;
       --_btn-padding-inline: 1.44rem;
       --_btn-radius: 1.92rem;
+      --_btn-icon-size: 2.4rem;
     }
   }
 
-  /* Hover keeps the neutral fill; the shared grow is the hover feedback */
+  .icon {
+    --_op-icon-font-size-medium: var(--_btn-icon-size);
+
+    flex-shrink: 0;
+  }
+
   &:hover {
     background-color: var(--pr-color-neutral);
     box-shadow: none;
