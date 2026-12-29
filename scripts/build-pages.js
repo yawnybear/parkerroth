@@ -46,8 +46,9 @@ const icon = (name, className = '') => {
 
 // The site's one header: a sidebar on desktop; on mobile a pinned bar whose button opens
 // __menu (the nav), a native popover (side-panel.css, menu.js)
+// The logo is out of the tab order: it goes where the Design nav item does.
 const sidePanel = active => `<header class="side-panel">
-  <a class="brand side-panel__brand" href="index.html">
+  <a class="brand side-panel__brand" href="index.html" tabindex="-1">
     <span class="brand__line">Parker</span>
     <span class="brand__line">Douglas</span>
     <span class="brand__line">Roth</span>
