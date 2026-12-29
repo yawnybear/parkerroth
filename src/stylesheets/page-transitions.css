@@ -18,9 +18,9 @@
 }
 
 /*
-  The (floating) breadcrumb bars get their own groups, kept above the morphing body
-  panel, so the panel never passes over one mid-transition. A listing page has several,
-  one per row, so each is named for itself.
+  A project page's (floating) breadcrumb bar gets its own group, kept above the morphing
+  body panel, so the panel never passes over it mid-transition. Listing row headers
+  aren't pinned, so they move with the page.
 */
 .content-header--sticky {
   view-transition-class: content-header;
@@ -35,10 +35,7 @@
   z-index: 1;
 }
 
-/*
-  Nothing shows through a listing's bar: coming back to it, it is solid from the first
-  frame; leaving, it fades with the page behind it (root, below).
-*/
+/* The bar is solid from the first frame coming in, and fades going out */
 ::view-transition-old(*.content-header) {
   animation-duration: 260ms;
 }

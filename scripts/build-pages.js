@@ -95,9 +95,9 @@ const smallCard = ({ name, href, cover }) => `<a class="card card--small" href="
   ${cardMedia(cover)}
 </a>`
 
-// A labelled row of cards; its header floats once it scrolls out of view.
+// A labelled row of cards.
 const carousel = ({ label, cards }) => `<section class="carousel carousel--full-bleed" data-carousel aria-label="${label}">
-  <header class="content-header content-header--sticky" data-floating-header>
+  <header class="content-header">
     <div class="breadcrumbs">
       <h2 class="breadcrumbs__label">${label}</h2>
     </div>
@@ -114,10 +114,9 @@ ${cards.map(card => `    <li class="carousel__item">\n${indent(card, 6)}\n    </
 // A square container for an image, cropped to fill it, or a blank placeholder
 const gridItem = photo => `<span class="media-grid__item">${photo ? `<img class="media-grid__image" src="${photo.small}" alt="" loading="lazy" decoding="async">` : ''}</span>`
 
-// A labelled grid of photo tiles. The section bounds its floating header, so only one
-// header is stuck at a time.
+// A labelled grid of photo tiles.
 const gallery = ({ label, projects }) => `<section class="page-content__section" aria-label="${label}">
-  <header class="content-header content-header--sticky" data-floating-header>
+  <header class="content-header">
     <div class="breadcrumbs">
       <h2 class="breadcrumbs__label">${label}</h2>
     </div>
