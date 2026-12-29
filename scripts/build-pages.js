@@ -115,14 +115,14 @@ ${cards.map(card => `    <li class="carousel__item">\n${indent(card, 6)}\n    </
 // A square container for an image, cropped to fill it, or a blank placeholder
 const gridItem = photo => `<span class="media-grid__item">${photo ? `<img class="media-grid__image" src="${photo.small}" alt="" loading="lazy" decoding="async">` : ''}</span>`
 
-// A labelled grid of photo tiles.
+// A labelled grid of photo tiles, in a container like a project page's.
 const gallery = ({ label, projects }) => `<section class="page-content__section" aria-label="${label}">
   <header class="content-header">
     <div class="breadcrumbs">
       <h2 class="breadcrumbs__label">${label}</h2>
     </div>
   </header>
-  <ul class="media-grid media-grid--gallery">
+  <ul class="media-grid media-grid--gallery media-grid--inset">
 ${projects.map(({ href, name, cover }) => `    <li><a class="media-grid__link" href="${href}" aria-label="${name}">${gridItem(cover)}</a></li>`).join('\n')}
   </ul>
 </section>`
