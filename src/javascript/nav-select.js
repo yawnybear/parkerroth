@@ -1,9 +1,9 @@
 // Makes selecting a side-panel nav item one continuous motion (see nav-item.css):
-// on click the item keeps the "selecting" state (the accent outline appears, then it
-// settles back to its original size with a beige fill) instead of snapping back to
+// on click the item keeps the "selecting" state (it settles back to its original
+// size with a neutral fill) instead of snapping back to
 // its hover state on mouseup, and navigation waits for that motion to finish so the
 // page change starts from exactly what the next page shows. The previously active item
-// lets go of its selected state straight away, so only the new item is outlined.
+// lets go of its selected state straight away, so only the new item is filled.
 ;(() => {
   const nav = document.querySelector('.side-panel__footer')
   if (!nav) return
@@ -39,7 +39,7 @@
     active?.classList.add('nav-item--active')
   })
 
-  // Longest delay + duration among the item's transitions (the settle step ends last)
+  // Longest delay + duration among the item's transitions (the last one to end)
   function motionDuration(item) {
     const toMs = t => parseFloat(t) * (t.trim().endsWith('ms') ? 1 : 1000)
     const cs = getComputedStyle(item)

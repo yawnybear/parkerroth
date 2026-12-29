@@ -1,11 +1,7 @@
 .nav-item {
   --_nav-item-accent-color: var(--pr-color-blue);
   --_nav-item-motion: 160ms ease-out;
-  --_nav-item-select-fill-duration: 140ms;
-  --_nav-item-select-fill: var(--_nav-item-select-fill-duration) ease-out;
-  --_nav-item-select-settle: 160ms ease-out;
 
-  position: relative;
   display: flex;
   align-items: center;
   padding: var(--op-space-x-small) var(--op-space-small);
@@ -31,48 +27,17 @@
     min-inline-size: 0;
   }
 
-  .nav-item__outline {
-    position: absolute;
-    overflow: visible;
-    block-size: 100%;
-    inline-size: 100%;
-    inset: 0;
-    pointer-events: none;
-  }
-
-  .nav-item__outline-path {
-    x: 0.5px;
-    y: 0.5px;
-    width: calc(100% - 1px);
-    height: calc(100% - 1px);
-    fill: none;
-    opacity: 0;
-    rx: calc(var(--pr-radius-m) - 0.5px);
-    stroke: var(--_nav-item-accent-color);
-    stroke-width: var(--op-border-width);
-    transition: opacity var(--_nav-item-motion);
-  }
-
   &:not(.nav-item--active, .nav-item--selecting, :active):is(:hover, :focus-visible) {
     background-color: var(--pr-color-neutral);
     transform: scale(var(--pr-hover-scale));
   }
 
-  /* These transitions apply only on the way into this state: the line first, then the item settles */
   &:active,
   &.nav-item--selecting,
   &.nav-item--active {
-    background-color: var(--op-color-background);
+    background-color: var(--pr-color-neutral);
     font-weight: var(--op-font-weight-medium);
     transform: none;
-    transition:
-      background-color var(--_nav-item-select-settle) var(--_nav-item-select-fill-duration),
-      transform var(--_nav-item-select-settle) var(--_nav-item-select-fill-duration);
-
-    .nav-item__outline-path {
-      opacity: 1;
-      transition: opacity var(--_nav-item-select-fill);
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {

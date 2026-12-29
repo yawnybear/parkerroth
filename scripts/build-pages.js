@@ -59,7 +59,6 @@ const sidePanel = active => `<header class="side-panel">
 ${NAV.map(item => {
   const isActive = item.key === active
   return `      <a class="nav-item nav-item--${item.icon}${isActive ? ' nav-item--active' : ''}" href="${item.href}"${isActive ? ' aria-current="page"' : ''}>
-        <svg class="nav-item__outline" aria-hidden="true" focusable="false"><rect class="nav-item__outline-path"/></svg>
         ${mediaIcon(item.icon)}
         <span class="nav-item__label">${item.label}</span>
       </a>`
