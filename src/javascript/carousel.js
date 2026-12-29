@@ -1,4 +1,5 @@
 // Wires prev/next buttons to each [data-carousel] row and disables them at the ends.
+// A press moves by one card.
 // Rows whose cards all fit get no controls: .carousel--scrollable (which reveals
 // .carousel__controls, see carousel.css) is only set while the row overflows.
 // Runs again whenever soft-navigation.js swaps in new page content.
@@ -18,9 +19,9 @@ function setupCarousel(carousel, signal) {
   }
 
   const step = () => {
-    const item = track.querySelector('.carousel__item')
-    const gap = parseFloat(getComputedStyle(track).columnGap) || 0
-    return item ? item.getBoundingClientRect().width + gap : track.clientWidth
+    const item = track.firstElementChild
+    if (!item) return track.clientWidth
+    return item.getBoundingClientRect().width + (parseFloat(getComputedStyle(track).columnGap) || 0)
   }
 
   prev.addEventListener('click', () => track.scrollBy({ left: -step() }), { signal })

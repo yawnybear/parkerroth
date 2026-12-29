@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Parker Roth site components (BEM + Optics)",
   "scripts": {
+    "images": "node scripts/build-images.js",
     "build": "node scripts/build-pages.js"
   },
   "repository": {
@@ -19,5 +20,8 @@
   "dependencies": {
     "@rolemodel/optics": "^2.6.1"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "feather-icons": "^4.29.2"
+  }
 }

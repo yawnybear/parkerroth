@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Parker Roth / Project</title>
-  <meta name="description" content="Crafting thoughtful design, documenting authentic moments, and sharing stories in everything I do.">
+  <meta name="description" content="Crafting thoughtful product design, documenting authentic moments on film, and sharing stories in everything I do.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="src/stylesheets/components/carousel.css">
   <link rel="stylesheet" href="src/stylesheets/components/media-grid.css">
   <link rel="stylesheet" href="src/stylesheets/components/project-detail.css">
+  <link rel="stylesheet" href="src/stylesheets/components/video-embed.css">
   <link rel="stylesheet" href="src/stylesheets/page-transitions.css">
   <link rel="expect" href="#page-end" blocking="render">
   <script src="src/javascript/page-transitions.js"></script>
@@ -35,37 +36,40 @@
   <script src="src/javascript/carousel.js" defer></script>
   <script src="src/javascript/floating-header.js" defer></script>
   <script src="src/javascript/image-viewer.js" defer></script>
+  <script src="src/javascript/video-embed.js" defer></script>
+  <script src="src/javascript/page-stepper.js" defer></script>
+  <script src="src/javascript/keyboard.js" defer></script>
   <script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a.nav-item"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
   <div class="app-with-sidebar">
     <header class="side-panel">
-      <a class="brand side-panel__brand" href="index.html">
+      <a class="brand side-panel__brand" href="index.html" tabindex="-1">
         <span class="brand__line">Parker</span>
         <span class="brand__line">Douglas</span>
         <span class="brand__line">Roth</span>
       </a>
-      <button class="btn side-panel__toggle" type="button" popovertarget="site-menu" aria-label="Menu">
-        <span class="side-panel__icon side-panel__icon--open" aria-hidden="true">☰</span>
-        <span class="side-panel__icon side-panel__icon--close" aria-hidden="true">X</span>
+      <button class="btn btn--icon side-panel__toggle" type="button" popovertarget="site-menu" aria-label="Menu">
+        <span class="icon icon--svg side-panel__icon--open" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></span>
+        <span class="icon icon--svg side-panel__icon--close" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span>
       </button>
       <div class="side-panel__menu" id="site-menu" popover>
-        <p class="side-panel__intro side-panel__intro--muted">Crafting thoughtful design, documenting authentic moments, and sharing stories in everything I do.</p>
         <nav class="side-panel__footer" aria-label="Primary">
           <a class="nav-item nav-item--design nav-item--active" href="index.html" aria-current="page">
-            <svg class="nav-item__outline" aria-hidden="true" focusable="false"><rect class="nav-item__outline-path"/></svg>
             <span class="media-icon media-icon--design" aria-hidden="true"><img class="media-icon__image" src="assets/icons/design.svg" width="33.0337" height="26.4886" alt=""></span>
             <span class="nav-item__label">Design</span>
           </a>
           <a class="nav-item nav-item--video" href="video.html">
-            <svg class="nav-item__outline" aria-hidden="true" focusable="false"><rect class="nav-item__outline-path"/></svg>
             <span class="media-icon media-icon--video" aria-hidden="true"><img class="media-icon__image" src="assets/icons/video.svg" width="38.8075" height="25.9164" alt=""></span>
             <span class="nav-item__label">Video</span>
           </a>
           <a class="nav-item nav-item--photo" href="photo.html">
-            <svg class="nav-item__outline" aria-hidden="true" focusable="false"><rect class="nav-item__outline-path"/></svg>
             <span class="media-icon media-icon--photo" aria-hidden="true"><img class="media-icon__image" src="assets/icons/photo.svg" width="39.9305" height="26.3003" alt=""></span>
             <span class="nav-item__label">Photo</span>
+          </a>
+          <a class="nav-item nav-item--story" href="about.html">
+            <span class="media-icon media-icon--story" aria-hidden="true"><img class="media-icon__image" src="assets/icons/story.svg" width="28.0001" height="29.1198" alt=""></span>
+            <span class="nav-item__label">About</span>
           </a>
         </nav>
       </div>
@@ -81,28 +85,40 @@
                 <span class="breadcrumbs__text" aria-current="page">Project</span>
               </nav>
               <div class="content-header__aside">
-                <a class="btn" href="index.html" aria-label="Close">X</a>
+                <div class="project-detail__steppers" role="group" aria-label="Gallery" data-image-steppers hidden>
+                  <button class="btn btn--icon" type="button" data-image-step="prev" aria-label="Previous image"><span class="icon icon--svg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="15 18 9 12 15 6"></polyline></svg></span></button>
+                  <button class="btn btn--icon" type="button" data-image-step="next" aria-label="Next image"><span class="icon icon--svg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="9 18 15 12 9 6"></polyline></svg></span></button>
+                </div>
+                <a class="btn btn--icon" href="index.html" data-close aria-label="Close"><span class="icon icon--svg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span></a>
               </div>
             </header>
             <div class="project-detail__body">
               <div class="project-detail__content">
                 <div class="project-detail__hero"></div>
-                <div class="project-detail__copy">
-                  <h1 class="project-detail__title">Project</h1>
-                  <p class="project-detail__text">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+                <div class="project-detail__details">
+                  <div class="project-detail__heading">
+                    <h1 class="project-detail__title">Project</h1>
+                    <p class="project-detail__text">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+                  </div>
+                  <ul class="project-detail__tags">
+                    <li class="tag">Tag 1</li>
+                    <li class="tag">Tag 1</li>
+                  </ul>
                 </div>
-                <ul class="media-grid media-grid--inset project-detail__gallery">
-                  <li><a class="media-grid__link" href="?image=1" data-image-index="1" aria-label="Image 1"><span class="media-grid__item"></span></a></li>
-                  <li><a class="media-grid__link" href="?image=2" data-image-index="2" aria-label="Image 2"><span class="media-grid__item"></span></a></li>
-                  <li><a class="media-grid__link" href="?image=3" data-image-index="3" aria-label="Image 3"><span class="media-grid__item"></span></a></li>
+                <ul class="media-grid media-grid--rows media-grid--inset">
+                  <li class="media-grid__tile--half media-grid__tile--fill media-grid__tile--wide-double"><a class="media-grid__link" href="?image=1" data-image-index="1" aria-label="Image 1"><span class="media-grid__item"></span></a></li>
+                  <li class="media-grid__tile--quarter media-grid__tile--wide-double"><a class="media-grid__link" href="?image=2" data-image-index="2" aria-label="Image 2"><span class="media-grid__item"></span></a></li>
+                  <li class="media-grid__tile--quarter media-grid__tile--wide-double"><a class="media-grid__link" href="?image=3" data-image-index="3" aria-label="Image 3"><span class="media-grid__item"></span></a></li>
                 </ul>
-                <div class="project-detail__copy">
-                  <p class="project-detail__text">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+                <div class="project-detail__details">
+                  <div class="project-detail__heading">
+                    <p class="project-detail__text">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+                  </div>
                 </div>
-                <ul class="media-grid media-grid--inset project-detail__gallery">
-                  <li><a class="media-grid__link" href="?image=4" data-image-index="4" aria-label="Image 4"><span class="media-grid__item"></span></a></li>
-                  <li><a class="media-grid__link" href="?image=5" data-image-index="5" aria-label="Image 5"><span class="media-grid__item"></span></a></li>
-                  <li><a class="media-grid__link" href="?image=6" data-image-index="6" aria-label="Image 6"><span class="media-grid__item"></span></a></li>
+                <ul class="media-grid media-grid--rows media-grid--inset">
+                  <li class="media-grid__tile--quarter media-grid__tile--wide-double"><a class="media-grid__link" href="?image=4" data-image-index="4" aria-label="Image 4"><span class="media-grid__item"></span></a></li>
+                  <li class="media-grid__tile--quarter media-grid__tile--wide-double"><a class="media-grid__link" href="?image=5" data-image-index="5" aria-label="Image 5"><span class="media-grid__item"></span></a></li>
+                  <li class="media-grid__tile--half media-grid__tile--fill media-grid__tile--wide-double"><a class="media-grid__link" href="?image=6" data-image-index="6" aria-label="Image 6"><span class="media-grid__item"></span></a></li>
                 </ul>
               </div>
             </div>
@@ -113,7 +129,7 @@
           <div class="site-footer__credits">
             <p class="site-footer__credit">Designed by a human</p>
             <p class="site-footer__credit">In Greenville, South Carolina</p>
-            <p class="site-footer__credit site-footer__credit--muted">Copyright, 2026</p>
+            <p class="site-footer__credit">Copyright, 2026</p>
           </div>
         </footer>
       </div>

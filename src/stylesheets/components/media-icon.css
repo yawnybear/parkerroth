@@ -1,8 +1,3 @@
-/*
-  Media-type illustration icon (Optics `.icon` is font-based, so this is a new block).
-  Figma: "icons" Type=Design|Video|Photo|Story.
-  Each SVG keeps its intrinsic width/height; modifiers place it exactly as in Figma.
-*/
 .media-icon {
   position: relative;
   display: inline-block;

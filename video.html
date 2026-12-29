@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Parker Roth / Video</title>
-  <meta name="description" content="Crafting thoughtful design, documenting authentic moments, and sharing stories in everything I do.">
+  <meta name="description" content="Crafting thoughtful product design, documenting authentic moments on film, and sharing stories in everything I do.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="src/stylesheets/components/carousel.css">
   <link rel="stylesheet" href="src/stylesheets/components/media-grid.css">
   <link rel="stylesheet" href="src/stylesheets/components/project-detail.css">
+  <link rel="stylesheet" href="src/stylesheets/components/video-embed.css">
   <link rel="stylesheet" href="src/stylesheets/page-transitions.css">
   <link rel="expect" href="#page-end" blocking="render">
   <script src="src/javascript/page-transitions.js"></script>
@@ -35,37 +36,40 @@
   <script src="src/javascript/carousel.js" defer></script>
   <script src="src/javascript/floating-header.js" defer></script>
   <script src="src/javascript/image-viewer.js" defer></script>
+  <script src="src/javascript/video-embed.js" defer></script>
+  <script src="src/javascript/page-stepper.js" defer></script>
+  <script src="src/javascript/keyboard.js" defer></script>
   <script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a.nav-item"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
   <div class="app-with-sidebar">
     <header class="side-panel">
-      <a class="brand side-panel__brand" href="index.html">
+      <a class="brand side-panel__brand" href="index.html" tabindex="-1">
         <span class="brand__line">Parker</span>
         <span class="brand__line">Douglas</span>
         <span class="brand__line">Roth</span>
       </a>
-      <button class="btn side-panel__toggle" type="button" popovertarget="site-menu" aria-label="Menu">
-        <span class="side-panel__icon side-panel__icon--open" aria-hidden="true">☰</span>
-        <span class="side-panel__icon side-panel__icon--close" aria-hidden="true">X</span>
+      <button class="btn btn--icon side-panel__toggle" type="button" popovertarget="site-menu" aria-label="Menu">
+        <span class="icon icon--svg side-panel__icon--open" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></span>
+        <span class="icon icon--svg side-panel__icon--close" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span>
       </button>
       <div class="side-panel__menu" id="site-menu" popover>
-        <p class="side-panel__intro side-panel__intro--muted">Crafting thoughtful design, documenting authentic moments, and sharing stories in everything I do.</p>
         <nav class="side-panel__footer" aria-label="Primary">
           <a class="nav-item nav-item--design" href="index.html">
-            <svg class="nav-item__outline" aria-hidden="true" focusable="false"><rect class="nav-item__outline-path"/></svg>
             <span class="media-icon media-icon--design" aria-hidden="true"><img class="media-icon__image" src="assets/icons/design.svg" width="33.0337" height="26.4886" alt=""></span>
             <span class="nav-item__label">Design</span>
           </a>
           <a class="nav-item nav-item--video nav-item--active" href="video.html" aria-current="page">
-            <svg class="nav-item__outline" aria-hidden="true" focusable="false"><rect class="nav-item__outline-path"/></svg>
             <span class="media-icon media-icon--video" aria-hidden="true"><img class="media-icon__image" src="assets/icons/video.svg" width="38.8075" height="25.9164" alt=""></span>
             <span class="nav-item__label">Video</span>
           </a>
           <a class="nav-item nav-item--photo" href="photo.html">
-            <svg class="nav-item__outline" aria-hidden="true" focusable="false"><rect class="nav-item__outline-path"/></svg>
             <span class="media-icon media-icon--photo" aria-hidden="true"><img class="media-icon__image" src="assets/icons/photo.svg" width="39.9305" height="26.3003" alt=""></span>
             <span class="nav-item__label">Photo</span>
+          </a>
+          <a class="nav-item nav-item--story" href="about.html">
+            <span class="media-icon media-icon--story" aria-hidden="true"><img class="media-icon__image" src="assets/icons/story.svg" width="28.0001" height="29.1198" alt=""></span>
+            <span class="nav-item__label">About</span>
           </a>
         </nav>
       </div>
@@ -73,152 +77,91 @@
     <div class="app-body">
       <div class="page-content">
         <main class="page-content__main">
+          <h1 class="sr-only">Video</h1>
           <section class="carousel carousel--full-bleed" data-carousel aria-label="Documentary">
-            <header class="content-header content-header--sticky" data-floating-header>
-              <nav class="breadcrumbs" aria-label="Section">
-                <span class="breadcrumbs__label">Documentary</span>
-              </nav>
+            <header class="content-header">
+              <div class="breadcrumbs">
+                <h2 class="breadcrumbs__label">Documentary</h2>
+              </div>
               <div class="content-header__aside carousel__controls">
-                <button class="btn" type="button" data-carousel-prev aria-label="Previous Documentary">&lt;</button>
-                <button class="btn" type="button" data-carousel-next aria-label="Next Documentary">&gt;</button>
+                <button class="btn btn--icon" type="button" data-carousel-prev aria-label="Previous Documentary"><span class="icon icon--svg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="15 18 9 12 15 6"></polyline></svg></span></button>
+                <button class="btn btn--icon" type="button" data-carousel-next aria-label="Next Documentary"><span class="icon icon--svg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="9 18 15 12 9 6"></polyline></svg></span></button>
               </div>
             </header>
             <ul class="carousel__track" data-carousel-track>
               <li class="carousel__item">
-                <a class="card card--project" href="documentary-01.html">
-                  <div class="card__media"></div>
+                <a class="card" href="documentary-origin.html">
+                  <img class="card__media" src="assets/images/videos/origin_cotc/brandon-ray-cole/16-9/origin_poster_2-1-small.webp" alt="">
                   <div class="card__details">
                     <div class="card__heading">
-                      <h3 class="card__title">Project</h3>
-                      <p class="card__description">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                      <h3 class="card__title">Origin: Creators of the Carolinas</h3>
+                      <p class="card__description">A tenth-generation potter who rediscovers his craft, a painter who uncovers ancient lineage through his art, and a sculpture artist who regenerates legacy in everything she creates.</p>
                     </div>
+                    <ul class="card__tags">
+                      <li class="tag">Director</li>
+                      <li class="tag">Producer</li>
+                      <li class="tag">Editor</li>
+                    </ul>
                   </div>
                 </a>
               </li>
               <li class="carousel__item">
-                <a class="card card--project" href="documentary-02.html">
-                  <div class="card__media"></div>
+                <a class="card" href="documentary-after-action.html">
+                  <img class="card__media" src="assets/images/videos/after-action/evok5rr-background-ybb0xqj-small.webp" alt="">
                   <div class="card__details">
                     <div class="card__heading">
-                      <h3 class="card__title">Project</h3>
-                      <p class="card__description">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                      <h3 class="card__title">After Action</h3>
+                      <p class="card__description">Hosted by Air Force combat veteran Stacy Pearsall, “After Action” reveals the experiences of 21 diverse veterans from across the country. Conversations about life before, during and after action provide a deeper appreciation for those who’ve served.</p>
                     </div>
+                    <ul class="card__tags">
+                      <li class="tag">Editor</li>
+                    </ul>
                   </div>
                 </a>
               </li>
               <li class="carousel__item">
-                <a class="card card--project" href="documentary-03.html">
+                <a class="card" href="documentary-rivals-reunited.html">
+                  <img class="card__media" src="assets/images/videos/rivals-reunited/rivals-reunited-small.webp" alt="">
+                  <div class="card__details">
+                    <div class="card__heading">
+                      <h3 class="card__title">Coach K &amp; Roy Williams: Rivals Reunited</h3>
+                      <p class="card__description">Two of the most successful NCAA basketball coaches in history, Mike Krzyzewski and Roy Williams, meet for a rare in-depth conversation, something they never did together during their coaching careers at Duke and North Carolina.</p>
+                    </div>
+                    <ul class="card__tags">
+                      <li class="tag">Assistant Editor</li>
+                    </ul>
+                  </div>
+                </a>
+              </li>
+              <li class="carousel__item">
+                <a class="card" href="documentary-nhl-breakaway.html">
                   <div class="card__media"></div>
                   <div class="card__details">
                     <div class="card__heading">
-                      <h3 class="card__title">Project</h3>
+                      <h3 class="card__title">NHL Breakaway</h3>
                       <p class="card__description">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
                     </div>
                     <ul class="card__tags">
-                      <li class="tag">Tag 1</li>
-                      <li class="tag">Tag 1</li>
-                      <li class="tag">Tag 1</li>
+                      <li class="tag">Editor</li>
                     </ul>
                   </div>
                 </a>
               </li>
             </ul>
           </section>
-          <section class="carousel carousel--full-bleed" data-carousel aria-label="Narrative">
-            <header class="content-header content-header--sticky" data-floating-header>
-              <nav class="breadcrumbs" aria-label="Section">
-                <span class="breadcrumbs__label">Narrative</span>
-              </nav>
-              <div class="content-header__aside carousel__controls">
-                <button class="btn" type="button" data-carousel-prev aria-label="Previous Narrative">&lt;</button>
-                <button class="btn" type="button" data-carousel-next aria-label="Next Narrative">&gt;</button>
+          <section class="carousel" aria-label="Experimental">
+            <header class="content-header">
+              <div class="breadcrumbs">
+                <h2 class="breadcrumbs__label">Experimental</h2>
               </div>
             </header>
-            <ul class="carousel__track" data-carousel-track>
-              <li class="carousel__item">
-                <a class="card card--project" href="narrative-01.html">
-                  <div class="card__media"></div>
-                  <div class="card__details">
-                    <div class="card__heading">
-                      <h3 class="card__title">Project</h3>
-                      <p class="card__description">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
-                    </div>
-                  </div>
-                </a>
-              </li>
-            </ul>
-          </section>
-          <section class="carousel carousel--full-bleed" data-carousel aria-label="Experimental">
-            <header class="content-header content-header--sticky" data-floating-header>
-              <nav class="breadcrumbs" aria-label="Section">
-                <span class="breadcrumbs__label">Experimental</span>
-              </nav>
-              <div class="content-header__aside carousel__controls">
-                <button class="btn" type="button" data-carousel-prev aria-label="Previous Experimental">&lt;</button>
-                <button class="btn" type="button" data-carousel-next aria-label="Next Experimental">&gt;</button>
-              </div>
-            </header>
-            <ul class="carousel__track" data-carousel-track>
-              <li class="carousel__item">
-                <a class="card card--project card--stacked" href="experimental-01.html" aria-label="Project">
-                  <div class="card__media"></div>
-                  <div class="card__details">
-                    <ul class="card__tags">
-                      <li class="tag">Tag 1</li>
-                      <li class="tag">Tag 1</li>
-                      <li class="tag">Tag 1</li>
-                    </ul>
-                  </div>
-                </a>
-              </li>
-              <li class="carousel__item">
-                <a class="card card--project card--stacked" href="experimental-02.html" aria-label="Project">
-                  <div class="card__media"></div>
-                  <div class="card__details">
-                    <ul class="card__tags">
-                      <li class="tag">Tag 1</li>
-                      <li class="tag">Tag 1</li>
-                      <li class="tag">Tag 1</li>
-                    </ul>
-                  </div>
-                </a>
-              </li>
-              <li class="carousel__item">
-                <a class="card card--project card--stacked" href="experimental-03.html" aria-label="Project">
-                  <div class="card__media"></div>
-                  <div class="card__details">
-                    <ul class="card__tags">
-                      <li class="tag">Tag 1</li>
-                      <li class="tag">Tag 1</li>
-                      <li class="tag">Tag 1</li>
-                    </ul>
-                  </div>
-                </a>
-              </li>
-              <li class="carousel__item">
-                <a class="card card--project card--stacked" href="experimental-04.html" aria-label="Project">
-                  <div class="card__media"></div>
-                  <div class="card__details">
-                    <ul class="card__tags">
-                      <li class="tag">Tag 1</li>
-                      <li class="tag">Tag 1</li>
-                      <li class="tag">Tag 1</li>
-                    </ul>
-                  </div>
-                </a>
-              </li>
-              <li class="carousel__item">
-                <a class="card card--project card--stacked" href="experimental-05.html" aria-label="Project">
-                  <div class="card__media"></div>
-                  <div class="card__details">
-                    <ul class="card__tags">
-                      <li class="tag">Tag 1</li>
-                      <li class="tag">Tag 1</li>
-                      <li class="tag">Tag 1</li>
-                    </ul>
-                  </div>
-                </a>
-              </li>
+            <ul class="media-grid media-grid--gallery media-grid--inset">
+              <li><a class="media-grid__link" href="experimental-hit-play.html" aria-label="Hit Play"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/experimental/16-9/hit-play-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+              <li><a class="media-grid__link" href="experimental-drive.html" aria-label="Drive"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/experimental/16-9/drive-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+              <li><a class="media-grid__link" href="experimental-drift.html" aria-label="Drift"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/experimental/16-9/drift-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+              <li><a class="media-grid__link" href="experimental-bloom.html" aria-label="Bloom"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/experimental/16-9/bloom-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+              <li><a class="media-grid__link" href="experimental-light.html" aria-label="Light"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/experimental/16-9/light-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
+              <li><a class="media-grid__link" href="experimental-magnify.html" aria-label="Magnify"><span class="media-grid__item"><img class="media-grid__image" src="assets/images/videos/experimental/16-9/magnify-small.webp" alt="" loading="lazy" decoding="async"></span></a></li>
             </ul>
           </section>
         </main>
@@ -227,7 +170,7 @@
           <div class="site-footer__credits">
             <p class="site-footer__credit">Designed by a human</p>
             <p class="site-footer__credit">In Greenville, South Carolina</p>
-            <p class="site-footer__credit site-footer__credit--muted">Copyright, 2026</p>
+            <p class="site-footer__credit">Copyright, 2026</p>
           </div>
         </footer>
       </div>

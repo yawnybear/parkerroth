@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Parker Roth / Design</title>
-  <meta name="description" content="Crafting thoughtful design, documenting authentic moments, and sharing stories in everything I do.">
+  <meta name="description" content="Crafting thoughtful product design, documenting authentic moments on film, and sharing stories in everything I do.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="src/stylesheets/components/carousel.css">
   <link rel="stylesheet" href="src/stylesheets/components/media-grid.css">
   <link rel="stylesheet" href="src/stylesheets/components/project-detail.css">
+  <link rel="stylesheet" href="src/stylesheets/components/video-embed.css">
   <link rel="stylesheet" href="src/stylesheets/page-transitions.css">
   <link rel="expect" href="#page-end" blocking="render">
   <script src="src/javascript/page-transitions.js"></script>
@@ -35,37 +36,40 @@
   <script src="src/javascript/carousel.js" defer></script>
   <script src="src/javascript/floating-header.js" defer></script>
   <script src="src/javascript/image-viewer.js" defer></script>
+  <script src="src/javascript/video-embed.js" defer></script>
+  <script src="src/javascript/page-stepper.js" defer></script>
+  <script src="src/javascript/keyboard.js" defer></script>
   <script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a.nav-item"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
   <div class="app-with-sidebar">
     <header class="side-panel">
-      <a class="brand side-panel__brand" href="index.html">
+      <a class="brand side-panel__brand" href="index.html" tabindex="-1">
         <span class="brand__line">Parker</span>
         <span class="brand__line">Douglas</span>
         <span class="brand__line">Roth</span>
       </a>
-      <button class="btn side-panel__toggle" type="button" popovertarget="site-menu" aria-label="Menu">
-        <span class="side-panel__icon side-panel__icon--open" aria-hidden="true">☰</span>
-        <span class="side-panel__icon side-panel__icon--close" aria-hidden="true">X</span>
+      <button class="btn btn--icon side-panel__toggle" type="button" popovertarget="site-menu" aria-label="Menu">
+        <span class="icon icon--svg side-panel__icon--open" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></span>
+        <span class="icon icon--svg side-panel__icon--close" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span>
       </button>
       <div class="side-panel__menu" id="site-menu" popover>
-        <p class="side-panel__intro side-panel__intro--muted">Crafting thoughtful design, documenting authentic moments, and sharing stories in everything I do.</p>
         <nav class="side-panel__footer" aria-label="Primary">
           <a class="nav-item nav-item--design nav-item--active" href="index.html" aria-current="page">
-            <svg class="nav-item__outline" aria-hidden="true" focusable="false"><rect class="nav-item__outline-path"/></svg>
             <span class="media-icon media-icon--design" aria-hidden="true"><img class="media-icon__image" src="assets/icons/design.svg" width="33.0337" height="26.4886" alt=""></span>
             <span class="nav-item__label">Design</span>
           </a>
           <a class="nav-item nav-item--video" href="video.html">
-            <svg class="nav-item__outline" aria-hidden="true" focusable="false"><rect class="nav-item__outline-path"/></svg>
             <span class="media-icon media-icon--video" aria-hidden="true"><img class="media-icon__image" src="assets/icons/video.svg" width="38.8075" height="25.9164" alt=""></span>
             <span class="nav-item__label">Video</span>
           </a>
           <a class="nav-item nav-item--photo" href="photo.html">
-            <svg class="nav-item__outline" aria-hidden="true" focusable="false"><rect class="nav-item__outline-path"/></svg>
             <span class="media-icon media-icon--photo" aria-hidden="true"><img class="media-icon__image" src="assets/icons/photo.svg" width="39.9305" height="26.3003" alt=""></span>
             <span class="nav-item__label">Photo</span>
+          </a>
+          <a class="nav-item nav-item--story" href="about.html">
+            <span class="media-icon media-icon--story" aria-hidden="true"><img class="media-icon__image" src="assets/icons/story.svg" width="28.0001" height="29.1198" alt=""></span>
+            <span class="nav-item__label">About</span>
           </a>
         </nav>
       </div>
@@ -73,19 +77,31 @@
     <div class="app-body">
       <div class="page-content">
         <main class="page-content__main">
+          <h1 class="sr-only">Design</h1>
           <section class="carousel carousel--full-bleed" data-carousel aria-label="Product">
-            <header class="content-header content-header--sticky" data-floating-header>
-              <nav class="breadcrumbs" aria-label="Section">
-                <span class="breadcrumbs__label">Product</span>
-              </nav>
+            <header class="content-header">
+              <div class="breadcrumbs">
+                <h2 class="breadcrumbs__label">Product</h2>
+              </div>
               <div class="content-header__aside carousel__controls">
-                <button class="btn" type="button" data-carousel-prev aria-label="Previous Product">&lt;</button>
-                <button class="btn" type="button" data-carousel-next aria-label="Next Product">&gt;</button>
+                <button class="btn btn--icon" type="button" data-carousel-prev aria-label="Previous Product"><span class="icon icon--svg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="15 18 9 12 15 6"></polyline></svg></span></button>
+                <button class="btn btn--icon" type="button" data-carousel-next aria-label="Next Product"><span class="icon icon--svg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="9 18 15 12 9 6"></polyline></svg></span></button>
               </div>
             </header>
             <ul class="carousel__track" data-carousel-track>
               <li class="carousel__item">
-                <a class="card card--project" href="product-01.html">
+                <a class="card" href="product-propertyintel.html">
+                  <div class="card__media"></div>
+                  <div class="card__details">
+                    <div class="card__heading">
+                      <h3 class="card__title">PropertyIntel</h3>
+                      <p class="card__description">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                    </div>
+                  </div>
+                </a>
+              </li>
+              <li class="carousel__item">
+                <a class="card" href="product-01.html">
                   <div class="card__media"></div>
                   <div class="card__details">
                     <div class="card__heading">
@@ -96,7 +112,7 @@
                 </a>
               </li>
               <li class="carousel__item">
-                <a class="card card--project" href="product-02.html">
+                <a class="card" href="product-02.html">
                   <div class="card__media"></div>
                   <div class="card__details">
                     <div class="card__heading">
@@ -107,7 +123,7 @@
                 </a>
               </li>
               <li class="carousel__item">
-                <a class="card card--project" href="product-03.html">
+                <a class="card" href="product-03.html">
                   <div class="card__media"></div>
                   <div class="card__details">
                     <div class="card__heading">
@@ -117,47 +133,90 @@
                     <ul class="card__tags">
                       <li class="tag">Tag 1</li>
                       <li class="tag">Tag 1</li>
-                      <li class="tag">Tag 1</li>
                     </ul>
                   </div>
                 </a>
               </li>
             </ul>
           </section>
-          <section class="carousel carousel--full-bleed" data-carousel aria-label="Brand">
-            <header class="content-header content-header--sticky" data-floating-header>
-              <nav class="breadcrumbs" aria-label="Section">
-                <span class="breadcrumbs__label">Brand</span>
-              </nav>
+          <section class="carousel" aria-label="Brand">
+            <header class="content-header">
+              <div class="breadcrumbs">
+                <h2 class="breadcrumbs__label">Brand</h2>
+              </div>
+            </header>
+            <ul class="media-grid media-grid--gallery media-grid--inset">
+              <li><a class="media-grid__link" href="brand-01.html" aria-label="Project"><span class="media-grid__item"></span></a></li>
+              <li><a class="media-grid__link" href="brand-02.html" aria-label="Project"><span class="media-grid__item"></span></a></li>
+              <li><a class="media-grid__link" href="brand-03.html" aria-label="Project"><span class="media-grid__item"></span></a></li>
+              <li><a class="media-grid__link" href="brand-04.html" aria-label="Project"><span class="media-grid__item"></span></a></li>
+              <li><a class="media-grid__link" href="brand-05.html" aria-label="Project"><span class="media-grid__item"></span></a></li>
+            </ul>
+          </section>
+          <section class="carousel carousel--full-bleed" data-carousel aria-label="Experimental">
+            <header class="content-header">
+              <div class="breadcrumbs">
+                <h2 class="breadcrumbs__label">Experimental</h2>
+              </div>
               <div class="content-header__aside carousel__controls">
-                <button class="btn" type="button" data-carousel-prev aria-label="Previous Brand">&lt;</button>
-                <button class="btn" type="button" data-carousel-next aria-label="Next Brand">&gt;</button>
+                <button class="btn btn--icon" type="button" data-carousel-prev aria-label="Previous Experimental"><span class="icon icon--svg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="15 18 9 12 15 6"></polyline></svg></span></button>
+                <button class="btn btn--icon" type="button" data-carousel-next aria-label="Next Experimental"><span class="icon icon--svg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="9 18 15 12 9 6"></polyline></svg></span></button>
               </div>
             </header>
             <ul class="carousel__track" data-carousel-track>
               <li class="carousel__item">
-                <a class="card card--project card--stacked" href="brand-01.html" aria-label="Project">
+                <a class="card" href="design-experimental-01.html">
                   <div class="card__media"></div>
+                  <div class="card__details">
+                    <div class="card__heading">
+                      <h3 class="card__title">Project</h3>
+                      <p class="card__description">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                    </div>
+                  </div>
                 </a>
               </li>
               <li class="carousel__item">
-                <a class="card card--project card--stacked" href="brand-02.html" aria-label="Project">
+                <a class="card" href="design-experimental-02.html">
                   <div class="card__media"></div>
+                  <div class="card__details">
+                    <div class="card__heading">
+                      <h3 class="card__title">Project</h3>
+                      <p class="card__description">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                    </div>
+                  </div>
                 </a>
               </li>
               <li class="carousel__item">
-                <a class="card card--project card--stacked" href="brand-03.html" aria-label="Project">
+                <a class="card" href="design-experimental-03.html">
                   <div class="card__media"></div>
+                  <div class="card__details">
+                    <div class="card__heading">
+                      <h3 class="card__title">Project</h3>
+                      <p class="card__description">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                    </div>
+                  </div>
                 </a>
               </li>
               <li class="carousel__item">
-                <a class="card card--project card--stacked" href="brand-04.html" aria-label="Project">
+                <a class="card" href="design-experimental-04.html">
                   <div class="card__media"></div>
+                  <div class="card__details">
+                    <div class="card__heading">
+                      <h3 class="card__title">Project</h3>
+                      <p class="card__description">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                    </div>
+                  </div>
                 </a>
               </li>
               <li class="carousel__item">
-                <a class="card card--project card--stacked" href="brand-05.html" aria-label="Project">
+                <a class="card" href="design-experimental-05.html">
                   <div class="card__media"></div>
+                  <div class="card__details">
+                    <div class="card__heading">
+                      <h3 class="card__title">Project</h3>
+                      <p class="card__description">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                    </div>
+                  </div>
                 </a>
               </li>
             </ul>
@@ -168,7 +227,7 @@
           <div class="site-footer__credits">
             <p class="site-footer__credit">Designed by a human</p>
             <p class="site-footer__credit">In Greenville, South Carolina</p>
-            <p class="site-footer__credit site-footer__credit--muted">Copyright, 2026</p>
+            <p class="site-footer__credit">Copyright, 2026</p>
           </div>
         </footer>
       </div>

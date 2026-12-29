@@ -1,7 +1,3 @@
-/*
-  Global page footer.
-  Figma: "footer" — initials brand + credits column.
-*/
 .site-footer {
   display: flex;
   align-items: flex-start;
@@ -12,7 +8,7 @@
   */
   padding-block-start: var(--pr-page-padding-block);
   padding-inline: var(--pr-page-gutter);
-  border-block-start: var(--op-border-width-large) solid var(--pr-color-neutral); /* matches the side-panel divider */
+  border-block-start: var(--op-border-width-large) solid var(--pr-color-neutral);
   margin-inline: calc(var(--pr-page-gutter) * -1);
   gap: var(--op-space-large);
 
@@ -26,17 +22,12 @@
 
   .site-footer__credit {
     margin: 0;
-    color: var(--pr-color-text-alt);
+    color: var(--pr-color-sub-text-alt);
     font-size: var(--op-font-x-small);
     line-height: normal;
     text-transform: uppercase;
-
-    &.site-footer__credit--muted {
-      color: var(--pr-color-text-muted);
-    }
   }
 
-  /* Stack and let credits wrap rather than overflow narrow columns */
   @media (width <= 768px) {
     flex-direction: column;
 

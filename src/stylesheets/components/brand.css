@@ -1,9 +1,6 @@
-/*
-  Site wordmark.
-  Figma: "brand" version=full → .brand, version=initial → .brand--initials
-  On mobile the full wordmark is as tall as the menu button beside it (48px).
-*/
 .brand {
+  --_brand-trimmed-height-to-font-size: 2.7;
+
   /* Must be a block container (not flex) so text-box trimming applies */
   display: inline-block;
   color: var(--pr-color-text);
@@ -20,9 +17,8 @@
     display: block;
   }
 
-  /* Trimmed to cap height and baseline, the three lines measure 2.7× the font size */
   @media (width <= 768px) {
-    font-size: calc(var(--pr-button-height-medium) / 2.7);
+    font-size: calc(var(--pr-button-height-medium) / var(--_brand-trimmed-height-to-font-size));
   }
 
   &.brand--initials {

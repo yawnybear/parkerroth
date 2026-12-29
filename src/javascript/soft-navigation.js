@@ -103,9 +103,29 @@
   // that page, not location: on back/forward the address bar has already changed.
   const cardFor = (path, base) => [...main.querySelectorAll(CARD_SELECTOR)]
     .find(a => new URL(a.getAttribute('href'), new URL(base, location.href)).pathname === path)
+  // Brings a card back into view when the page, or its row, is scrolled past it (e.g. after
+  // stepping through a gallery's photos)
+  const reveal = card => {
+    const spot = card.getBoundingClientRect()
+    const page = scroller.getBoundingClientRect()
+    if (spot.bottom <= page.top || spot.top >= page.bottom) {
+      const middle = (spot.top + spot.bottom - page.top - page.bottom) / 2
+      scroller.scrollBy({ top: middle, behavior: 'instant' })
+    }
+    const track = card.closest('[data-carousel-track]')
+    if (!track) return
+    const box = card.getBoundingClientRect()
+    const view = track.getBoundingClientRect()
+    if (box.right > view.left && box.left < view.right) return
+    const inset = parseFloat(getComputedStyle(track).paddingInlineStart) || 0
+    track.scrollTo({ left: track.scrollLeft + box.left - view.left - inset, behavior: 'instant' })
+  }
   let latest = 0
 
-  async function navigate(url, { push }) {
+  // step: a previous / next link. It takes the current history entry's place, so Back and
+  // the X still return to where the gallery was opened from, and swaps without a
+  // transition, so the buttons can be pressed repeatedly.
+  async function navigate(url, { push, step = null }) {
     const token = ++latest
     let page
     try {
@@ -119,7 +139,9 @@
     const fromPath = currentPath
     const toPath = pathOf(url)
     let saved = null
-    if (push) {
+    if (step) {
+      positions.delete(entryKey)
+    } else if (push) {
       savePosition()
       if (previous?.path === toPath) saved = positions.get(previous.key)
       previous = { path: fromPath, key: entryKey }
@@ -128,27 +150,41 @@
       saved = positions.get(entryKey)
     }
 
+    const stepFocused = step && document.activeElement?.closest('[data-page-step]')
     let toCard = null
     const update = () => {
       content.abort()
       content = new AbortController()
-      if (push) history.pushState({ key: entryKey }, '', url)
+      if (step) history.replaceState({ key: entryKey }, '', url)
+      else if (push) history.pushState({ key: entryKey }, '', url)
       currentPath = toPath
       document.title = page.title
       main.innerHTML = page.html
+      restorePosition(saved) // first, so behaviours (e.g. the floating headers) start from it
       setups.forEach(setup => setup(main, content.signal))
-      restorePosition(saved)
       // Closing a detail page: the card it was opened from takes the morph name
       toCard = cardFor(fromPath, toPath) ?? null
-      if (toCard) toCard.style.viewTransitionName = VT_NAME
+      if (toCard) {
+        reveal(toCard)
+        toCard.style.viewTransitionName = VT_NAME
+      }
     }
     const settle = () => {
       if (toCard) toCard.style.viewTransitionName = ''
+      if (step) {
+        // On a button: stay on the same one, or the other at either end. (Arrow keys step
+        // without one focused.)
+        if (!stepFocused) return main.focus({ preventScroll: true })
+        const buttons = [...main.querySelectorAll('[data-page-step]')]
+        const same = buttons.find(b => b.dataset.pageStep === step)
+        const target = [same, ...buttons].find(b => b && !b.disabled) ?? main
+        return target.focus({ preventScroll: true })
+      }
       ;(toCard ?? main).focus({ preventScroll: true })
     }
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (!document.startViewTransition || reduced) {
+    if (!document.startViewTransition || reduced || step) {
       update()
       return settle()
     }
@@ -167,10 +203,11 @@
     // Other scripts (nav animation, image viewer) cancel the clicks they handle
     if (event.defaultPrevented || event.button !== 0) return
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    const url = eligible(event.target.closest('a[href]'))
+    const link = event.target.closest('a[href]')
+    const url = eligible(link)
     if (!url) return
     event.preventDefault()
-    navigate(url, { push: true })
+    navigate(url, { push: true, step: link.dataset.pageStep })
   })
 
   // Start fetching as soon as a link is pointed at or focused, before the click

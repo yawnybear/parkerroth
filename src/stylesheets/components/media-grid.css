@@ -1,13 +1,8 @@
-/*
-  Grid of project images.
-  Figma: photo page gallery (4-up squares), detail page image rows (3-up squares / 16:9).
-*/
 .media-grid {
   display: grid;
   padding: 0;
   margin: 0;
-  gap: 3.2rem;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--op-space-large);
   list-style: none;
 
   .media-grid__item {
@@ -17,13 +12,15 @@
     aspect-ratio: 1;
     background-color: var(--pr-color-neutral);
     inline-size: 100%;
+  }
+
+  .media-grid__image {
+    display: block;
+    block-size: 100%;
+    inline-size: 100%;
     object-fit: cover;
   }
 
-  /*
-    Image containers grow on hover: subtly inside a project (third level), like the
-    cards on the photo grid (second level, set by .media-grid--gallery).
-  */
   .media-grid__link {
     display: block;
     border-radius: var(--pr-radius-m);
@@ -42,42 +39,133 @@
     }
 
     &:focus-visible {
-      outline: var(--op-border-width-large) solid var(--pr-color-red);
+      outline: var(--op-border-width-large) solid var(--pr-color-blue);
       outline-offset: var(--op-space-3x-small);
     }
   }
 
-  /* Photo page grid: tiles match the cards' corner radius and hover grow */
+  /*
+    A gallery on a listing page, in a container padded like the cards (card.css): as many
+    images to a row as fit at the size of a card's picture, grown to fill it. (On a project
+    page, a gallery sits in the page's panel.)
+  */
   &.media-grid--gallery {
     --_media-grid-hover-scale: var(--pr-hover-scale);
+    --_media-grid-column: var(--pr-thumbnail-size);
 
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: var(--op-space-large);
+    border-radius: var(--pr-radius-xl);
+    background-color: var(--pr-color-neutral);
+    grid-template-columns: repeat(auto-fill, minmax(var(--_media-grid-column), 1fr));
 
-    .media-grid__item,
-    .media-grid__link {
-      border-radius: var(--pr-radius-xl);
+    /* Phones, where a card's picture goes on top (card.css): two images across */
+    @container (inline-size < 480px) {
+      --_media-grid-column: calc((100cqi - 3 * var(--op-space-large)) / 2);
     }
   }
 
-  &.media-grid--widescreen {
-    .media-grid__item {
-      aspect-ratio: 16 / 9;
+  /*
+    A project page's gallery: rows of different shapes (GALLERY_ROWS in build-pages.js), on
+    twelve columns so that quarters, thirds and halves all fill the width.
+  */
+  &.media-grid--rows {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+
+    .media-grid__tile--quarter {
+      grid-column: span 3;
+    }
+
+    .media-grid__tile--third {
+      grid-column: span 4;
+    }
+
+    .media-grid__tile--half {
+      grid-column: span 6;
+
+      .media-grid__item {
+        aspect-ratio: 3 / 2;
+      }
+    }
+
+    .media-grid__tile--two-thirds {
+      grid-column: span 8;
+    }
+
+    /* As tall as the square images beside it, whatever the picture's own size */
+    .media-grid__tile--fill {
+      .media-grid__link,
+      .media-grid__item {
+        block-size: 100%;
+      }
+
+      .media-grid__item {
+        aspect-ratio: auto;
+        contain: size;
+      }
+    }
+
+    /* Two quarters across, as on the listing pages, so a half beside them gets its own line */
+    @container (inline-size < 700px) {
+      .media-grid__tile--quarter {
+        grid-column: span 6;
+      }
+
+      .media-grid__tile--half.media-grid__tile--fill {
+        grid-column: span 12;
+
+        .media-grid__item {
+          aspect-ratio: 2;
+          block-size: auto;
+        }
+      }
+    }
+
+    /*
+      Very large screens: the photos regroup into rows six squares wide (WIDE_ROWS in
+      build-pages.js). Where listing pages go to three cards (carousel.css): 1600px, less
+      the panel's padding.
+    */
+    @container (inline-size >= 1560px) {
+      .media-grid__tile--wide-single,
+      .media-grid__tile--wide-double {
+        grid-column: span 2;
+
+        .media-grid__link,
+        .media-grid__item {
+          block-size: auto;
+        }
+
+        .media-grid__item {
+          aspect-ratio: 1;
+          contain: none;
+        }
+      }
+
+      .media-grid__tile--wide-double {
+        grid-column: span 4;
+
+        .media-grid__item {
+          aspect-ratio: 2;
+        }
+      }
+
+      .media-grid__tile--wide-fill {
+        .media-grid__link,
+        .media-grid__item {
+          block-size: 100%;
+        }
+
+        .media-grid__item {
+          aspect-ratio: auto;
+          contain: size;
+        }
+      }
     }
   }
 
-  /* Placed on a neutral surface (e.g. a project detail body) */
   &.media-grid--inset {
     .media-grid__item {
       background-color: var(--pr-color-beige);
-    }
-  }
-
-  @media (width <= 768px) {
-    gap: var(--op-space-medium);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-
-    &.media-grid--gallery {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 }
