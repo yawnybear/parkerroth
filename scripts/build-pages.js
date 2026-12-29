@@ -116,7 +116,7 @@ ${cards.map(card => `    <li class="carousel__item">\n${indent(card, 6)}\n    </
 </section>`
 
 // A square container for an image, cropped to fill it, or a blank placeholder
-const gridItem = photo => `<span class="media-grid__item">${photo ? `<img class="media-grid__image" src="${photo.small}" alt="" loading="lazy" decoding="async">` : ''}</span>`
+const gridItem = (photo, size = 'small') => `<span class="media-grid__item">${photo ? `<img class="media-grid__image" src="${photo[size]}" alt="" loading="lazy" decoding="async">` : ''}</span>`
 
 // A labelled grid of photo tiles, in a container like a project page's
 const gallery = ({ label, projects }) => `<section class="carousel" aria-label="${label}">
@@ -283,14 +283,70 @@ ${poster ? `  <img class="video-embed__poster" src="${poster.large}" width="${po
 // so transitions into the page know its final size.
 const fullPhoto = (photo, name) => `<img class="project-detail__hero project-detail__hero--full" src="${photo.large}" width="${photo.width}" height="${photo.height}" style="--_project-detail-hero-ratio: ${photo.width} / ${photo.height}" alt="${name}">`
 
-const grid = (count, modifiers = []) => `<ul class="media-grid media-grid--inset${modifiers.map(m => ' media-grid--' + m).join('')} project-detail__gallery">
-${Array.from({ length: count }, () => `  <li><a class="media-grid__link" ${imageLinkAttrs}><span class="media-grid__item"></span></a></li>`).join('\n')}
-</ul>`
+// A project's gallery is made of rows, each named for the widths of its images. In a mixed
+// row the narrow images are square and the wide one matches their height. Every row
+// fills the full width.
+const GALLERY_ROWS = {
+  '1-1-1-1': ['quarter', 'quarter', 'quarter', 'quarter'],
+  '2-1-1': ['half fill', 'quarter', 'quarter'],
+  '1-1-2': ['quarter', 'quarter', 'half fill'],
+  '2-1': ['two-thirds fill', 'third'],
+  '1-2': ['third', 'two-thirds fill'],
+  '1-1': ['half', 'half'],
+}
+// The order rows come in, over and over, when a gallery doesn't list its own
+const GALLERY_RHYTHM = ['2-1', '1-1-1-1', '1-1-2', '1-2', '1-1-1-1', '2-1-1', '1-1']
 
-// Like grid(), with photos; image-viewer.js opens the large copy at its own shape
-const photoGrid = (photos, modifiers = []) => `<ul class="media-grid media-grid--inset${modifiers.map(m => ' media-grid--' + m).join('')} project-detail__gallery">
-${photos.map(photo => `  <li><a class="media-grid__link" ${imageLinkAttrs} data-image-src="${photo.large}" data-image-ratio="${(photo.width / photo.height).toFixed(4)}">${gridItem(photo)}</a></li>`).join('\n')}
+// On very large screens (media-grid.css) the same photos regroup into rows six squares wide
+const WIDE_ROWS = {
+  '2-1-1-1-1': ['double fill', 'single', 'single', 'single', 'single'],
+  '1-1-1-1-1-1': ['single', 'single', 'single', 'single', 'single', 'single'],
+  '1-1-2-2': ['single', 'single', 'double fill', 'double fill'],
+  '1-1-1-1-2': ['single', 'single', 'single', 'single', 'double fill'],
+  '2-1-1-2': ['double fill', 'single', 'single', 'double fill'],
+  '2-2-2': ['double', 'double', 'double'],
+}
+const WIDE_RHYTHM = ['2-1-1-1-1', '1-1-1-1-1-1', '1-1-2-2', '1-1-1-1-2', '2-1-1-2', '2-2-2']
+
+// Picks rows that use up all the photos exactly, with no portrait photo in a wide space
+const galleryRows = (photos, shapes = GALLERY_ROWS, rhythm = GALLERY_RHYTHM) => {
+  const shortest = Math.min(...Object.values(shapes).map(tiles => tiles.length))
+  const fits = (row, start) => {
+    const tiles = shapes[row]
+    const left = photos.length - start - tiles.length
+    return (left === 0 || left >= shortest) && tiles.every((tile, i) => {
+      const photo = photos[start + i]
+      return !photo || !/fill|double/.test(tile) || photo.width >= photo.height
+    })
+  }
+  const rows = []
+  for (let start = 0, turn = 0; start < photos.length; turn++) {
+    const next = rhythm.map((_, i) => rhythm[(turn + i) % rhythm.length])
+    const row = next.find(name => fits(name, start))
+    if (!row) throw new Error(`no gallery row fits photo ${start + 1} of ${photos.length}`)
+    rows.push(row)
+    start += shapes[row].length
+  }
+  return rows
+}
+
+// photos: null for a blank placeholder. rows: names from GALLERY_ROWS, to lay it out by hand.
+// image-viewer.js opens a photo's large copy at its own shape.
+const photoGrid = (photos, rows = galleryRows(photos)) => {
+  const tiles = rows.flatMap(row => GALLERY_ROWS[row])
+  if (tiles.length !== photos.length) throw new Error(`gallery rows ${rows.join(', ')} hold ${tiles.length} photos, not ${photos.length}`)
+  const wideTiles = galleryRows(photos, WIDE_ROWS, WIDE_RHYTHM).flatMap(row => WIDE_ROWS[row])
+  const classNames = (tile, prefix) => tile.split(' ').map(name => `media-grid__tile--${prefix}${name}`)
+  return `<ul class="media-grid media-grid--rows media-grid--inset">
+${photos.map((photo, i) => {
+  const classes = [...classNames(tiles[i], ''), ...classNames(wideTiles[i], 'wide-')].join(' ')
+  const data = photo ? ` data-image-src="${photo.large}" data-image-ratio="${(photo.width / photo.height).toFixed(4)}"` : ''
+  const size = tiles[i] === 'quarter' && wideTiles[i] === 'single' ? 'small' : 'large'
+  return `  <li class="${classes}"><a class="media-grid__link" ${imageLinkAttrs}${data}>${gridItem(photo, size)}</a></li>`
+}).join('\n')}
 </ul>`
+}
+const grid = (...rows) => photoGrid(rows.flatMap(row => GALLERY_ROWS[row]).map(() => null), rows)
 
 const numberImages = html => {
   let n = 0
@@ -417,16 +473,16 @@ const placeholders = (key, count) =>
 // body: the detail page's layout, given the project.
 const CATEGORIES = [
   { key: 'product', label: 'Product', page: 'index.html', nav: 'design', projects: [propertyIntel, ...placeholders('product', 3)], card: 'default', tags: [4],
-    body: project => [hero(), copy(project), grid(3), copy({}), grid(3)] },
+    body: project => [hero(), copy(project), grid('2-1-1'), copy({}), grid('1-1-2')] },
   { key: 'brand', label: 'Brand', page: 'index.html', nav: 'design', count: 5, card: 'tile',
-    body: project => [hero(), copy(project), grid(3)] },
+    body: project => [hero(), copy(project), grid('2-1-1')] },
   { key: 'design-experimental', label: 'Experimental', page: 'index.html', nav: 'design', count: 5, card: 'default',
-    body: project => [hero(), copy(project), grid(3)] },
+    body: project => [hero(), copy(project), grid('2-1-1')] },
   { key: 'documentary', label: 'Documentary', page: 'video.html', nav: 'video', projects: [origin, afterAction, rivals, breakaway], card: 'default',
     body: project => [
       project.video.id ? vimeo(project.video, project.name) : externalVideo(project.video, project.name),
       copy(project),
-      ...(project.photos ? [photoGrid(project.photos, ['cinema'])] : []),
+      ...(project.photos ? [photoGrid(project.photos)] : []),
     ] },
   { key: 'experimental', label: 'Experimental', page: 'video.html', nav: 'video', projects: [hitPlay, ...experimental], card: 'tile',
     body: project => [vimeo(project.video, project.name), copy(project)] },
@@ -482,7 +538,7 @@ ${indent(imageSteppers(), 6)}
   </header>
   <div class="project-detail__body">
     <div class="project-detail__content">
-${indent(numberImages([hero(), copy({ name: 'Parker Douglas Roth', description: DESCRIPTION }), grid(6)].join('\n')), 6)}
+${indent(numberImages([hero(), copy({ name: 'Parker Douglas Roth', description: DESCRIPTION }), grid('2-1', '1-1-1-1')].join('\n')), 6)}
     </div>
   </div>
 </article>`,

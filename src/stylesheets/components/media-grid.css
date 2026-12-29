@@ -2,8 +2,7 @@
   display: grid;
   padding: 0;
   margin: 0;
-  gap: var(--op-space-2x-large);
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--op-space-large);
   list-style: none;
 
   .media-grid__item {
@@ -40,7 +39,7 @@
     }
 
     &:focus-visible {
-      outline: var(--op-border-width-large) solid var(--pr-color-red);
+      outline: var(--op-border-width-large) solid var(--pr-color-blue);
       outline-offset: var(--op-space-3x-small);
     }
   }
@@ -57,7 +56,6 @@
     padding: var(--op-space-large);
     border-radius: var(--pr-radius-xl);
     background-color: var(--pr-color-neutral);
-    gap: var(--op-space-large);
     grid-template-columns: repeat(auto-fill, minmax(var(--_media-grid-column), 1fr));
 
     /* Phones, where a card's picture goes on top (card.css): two images across */
@@ -66,9 +64,102 @@
     }
   }
 
-  &.media-grid--cinema {
-    .media-grid__item {
-      aspect-ratio: 2;
+  /*
+    A project page's gallery: rows of different shapes (GALLERY_ROWS in build-pages.js), on
+    twelve columns so that quarters, thirds and halves all fill the width.
+  */
+  &.media-grid--rows {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+
+    .media-grid__tile--quarter {
+      grid-column: span 3;
+    }
+
+    .media-grid__tile--third {
+      grid-column: span 4;
+    }
+
+    .media-grid__tile--half {
+      grid-column: span 6;
+
+      .media-grid__item {
+        aspect-ratio: 3 / 2;
+      }
+    }
+
+    .media-grid__tile--two-thirds {
+      grid-column: span 8;
+    }
+
+    /* As tall as the square images beside it, whatever the picture's own size */
+    .media-grid__tile--fill {
+      .media-grid__link,
+      .media-grid__item {
+        block-size: 100%;
+      }
+
+      .media-grid__item {
+        aspect-ratio: auto;
+        contain: size;
+      }
+    }
+
+    /* Two quarters across, as on the listing pages, so a half beside them gets its own line */
+    @container (inline-size < 700px) {
+      .media-grid__tile--quarter {
+        grid-column: span 6;
+      }
+
+      .media-grid__tile--half.media-grid__tile--fill {
+        grid-column: span 12;
+
+        .media-grid__item {
+          aspect-ratio: 2;
+          block-size: auto;
+        }
+      }
+    }
+
+    /*
+      Very large screens: the photos regroup into rows six squares wide (WIDE_ROWS in
+      build-pages.js). Where listing pages go to three cards (carousel.css): 1600px, less
+      the panel's padding.
+    */
+    @container (inline-size >= 1560px) {
+      .media-grid__tile--wide-single,
+      .media-grid__tile--wide-double {
+        grid-column: span 2;
+
+        .media-grid__link,
+        .media-grid__item {
+          block-size: auto;
+        }
+
+        .media-grid__item {
+          aspect-ratio: 1;
+          contain: none;
+        }
+      }
+
+      .media-grid__tile--wide-double {
+        grid-column: span 4;
+
+        .media-grid__item {
+          aspect-ratio: 2;
+        }
+      }
+
+      .media-grid__tile--wide-fill {
+        .media-grid__link,
+        .media-grid__item {
+          block-size: 100%;
+        }
+
+        .media-grid__item {
+          aspect-ratio: auto;
+          contain: size;
+        }
+      }
     }
   }
 
@@ -76,10 +167,5 @@
     .media-grid__item {
       background-color: var(--pr-color-beige);
     }
-  }
-
-  @media (width <= 768px) {
-    gap: var(--op-space-medium);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

@@ -46,12 +46,12 @@
   .project-detail__content {
     display: flex;
     flex-direction: column;
+    container-type: inline-size; /* for a gallery's rows (media-grid.css) */
     gap: var(--op-space-3x-large);
   }
 
-  /* The hero (or an opened image) sits at the body's padding; everything under it, at twice that */
-  .project-detail__details,
-  .project-detail__gallery {
+  /* Pictures (the hero, galleries, an opened image) sit at the body's padding; text, at twice that */
+  .project-detail__details {
     padding-inline: var(--_project-detail-padding);
 
     &:last-child {
