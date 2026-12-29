@@ -64,15 +64,20 @@
 
     display: block;
     border-radius: var(--pr-radius-m);
-    aspect-ratio: 1082 / 400;
     background-color: var(--pr-color-beige);
-    block-size: auto;
+
+    /*
+      About half the screen's height, so the title shows below it, within limits. Never
+      taller than a 3:2 photo at this width, so a narrow screen doesn't crop the sides.
+    */
+    block-size: min(clamp(24rem, 55svh, 72rem), 100cqi / 1.5);
     inline-size: 100%;
     object-fit: cover;
     object-position: var(--_project-detail-hero-focus-on-faces);
 
     &.project-detail__hero--full {
       aspect-ratio: var(--_project-detail-hero-ratio);
+      block-size: auto;
     }
   }
 
