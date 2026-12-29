@@ -14,11 +14,13 @@
   }
 
   .project-detail__body {
+    --_project-detail-padding: var(--op-space-large);
+
     view-transition-name: project-detail; /* card ⇄ detail morph target (page-transitions.css) */
 
     display: flex;
     flex-direction: column;
-    padding: var(--op-space-3x-large);
+    padding: var(--_project-detail-padding);
     border-radius: var(--pr-radius-xl);
     background-color: var(--pr-color-neutral);
     gap: var(--op-space-large);
@@ -38,7 +40,17 @@
   .project-detail__content {
     display: flex;
     flex-direction: column;
-    gap: var(--op-space-large);
+    gap: var(--op-space-3x-large);
+  }
+
+  /* The hero (or an opened image) sits at the body's padding; everything under it, at twice that */
+  .project-detail__details,
+  .project-detail__gallery {
+    padding-inline: var(--_project-detail-padding);
+
+    &:last-child {
+      padding-block-end: var(--_project-detail-padding);
+    }
   }
 
   .project-detail__hero {
@@ -142,7 +154,11 @@
 
   @media (width <= 768px) {
     .project-detail__body {
-      padding: var(--op-space-medium);
+      --_project-detail-padding: var(--op-space-x-small);
+    }
+
+    .project-detail__content {
+      gap: var(--op-space-2x-large);
     }
 
     .project-detail__heading {
