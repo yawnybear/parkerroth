@@ -103,6 +103,23 @@
   // that page, not location: on back/forward the address bar has already changed.
   const cardFor = (path, base) => [...main.querySelectorAll(CARD_SELECTOR)]
     .find(a => new URL(a.getAttribute('href'), new URL(base, location.href)).pathname === path)
+  // Brings a card back into view when the page, or its row, is scrolled past it (e.g. after
+  // stepping through a gallery's photos)
+  const reveal = card => {
+    const spot = card.getBoundingClientRect()
+    const page = scroller.getBoundingClientRect()
+    if (spot.bottom <= page.top || spot.top >= page.bottom) {
+      const middle = (spot.top + spot.bottom - page.top - page.bottom) / 2
+      scroller.scrollBy({ top: middle, behavior: 'instant' })
+    }
+    const track = card.closest('[data-carousel-track]')
+    if (!track) return
+    const box = card.getBoundingClientRect()
+    const view = track.getBoundingClientRect()
+    if (box.right > view.left && box.left < view.right) return
+    const inset = parseFloat(getComputedStyle(track).paddingInlineStart) || 0
+    track.scrollTo({ left: track.scrollLeft + box.left - view.left - inset, behavior: 'instant' })
+  }
   let latest = 0
 
   // step: a previous / next link. It takes the current history entry's place, so Back and
@@ -147,7 +164,10 @@
       setups.forEach(setup => setup(main, content.signal))
       // Closing a detail page: the card it was opened from takes the morph name
       toCard = cardFor(fromPath, toPath) ?? null
-      if (toCard) toCard.style.viewTransitionName = VT_NAME
+      if (toCard) {
+        reveal(toCard)
+        toCard.style.viewTransitionName = VT_NAME
+      }
     }
     const settle = () => {
       if (toCard) toCard.style.viewTransitionName = ''

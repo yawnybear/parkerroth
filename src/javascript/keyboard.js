@@ -1,10 +1,10 @@
 // Keyboard shortcuts. Each presses a button that is already on the page:
 // - Escape steps back one level in the breadcrumb, with the X: an open image closes to its
 //   project (image-viewer.js), and a project or photo to its section's page
-// - Up and down arrows step through an open image's gallery, with the ^ and v buttons
+// - Left and right arrows step through an open image's gallery, with the < and > buttons
 // While the mobile menu is open the keys are left alone (the browser closes it on Escape).
 ;(() => {
-  const STEPS = { ArrowUp: 'prev', ArrowDown: 'next' }
+  const STEPS = { ArrowLeft: 'prev', ArrowRight: 'next' }
 
   const buttonFor = key => {
     const main = document.querySelector('.page-content__main')

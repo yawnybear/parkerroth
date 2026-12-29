@@ -22,6 +22,16 @@
   .project-detail__body {
     --_project-detail-padding: var(--op-space-large);
 
+    /*
+      The tallest a photo on its own (an opened image, a Street photo) can be and still show
+      whole: the screen, less the header above it and the same space below as above the header
+    */
+    --_project-detail-photo-height: max(
+      12rem,
+      var(--pr-app-height) - var(--pr-site-bar-height) - var(--pr-page-padding-block) * 2 -
+        var(--pr-button-height-medium) - var(--op-space-large) - var(--_project-detail-padding) * 2
+    );
+
     view-transition-name: project-detail; /* card ⇄ detail morph target (page-transitions.css) */
 
     display: flex;
@@ -32,11 +42,6 @@
     gap: var(--op-space-large);
 
     &.project-detail__body--viewing {
-      &:has(.project-detail__viewer-image--portrait) {
-        align-self: flex-start;
-        max-inline-size: 100%;
-      }
-
       .project-detail__content {
         display: none;
       }
@@ -78,13 +83,16 @@
     &.project-detail__hero--full {
       aspect-ratio: var(--_project-detail-hero-ratio);
       block-size: auto;
+      inline-size: min(100%, var(--_project-detail-photo-height) * var(--_project-detail-hero-ratio));
+      margin-inline: auto;
     }
   }
 
+  /* The panel keeps its full width, so it doesn't change as you step; narrower photos center in it */
   .project-detail__viewer {
     display: flex;
     align-items: flex-start;
-    justify-content: flex-start;
+    justify-content: center;
   }
 
   .project-detail__viewer-image {
@@ -97,12 +105,7 @@
     border-radius: var(--pr-radius-m);
     aspect-ratio: var(--_project-detail-viewer-ratio);
     background-color: var(--pr-color-beige);
-    inline-size: 100%;
-
-    &.project-detail__viewer-image--portrait {
-      inline-size: calc(80vh * var(--_project-detail-viewer-ratio));
-      max-inline-size: 100%;
-    }
+    inline-size: min(100%, var(--_project-detail-photo-height) * var(--_project-detail-viewer-ratio));
   }
 
   .project-detail__viewer-photo {

@@ -214,7 +214,7 @@ const breadcrumbTrail = trail => trail.map((crumb, i) => i === trail.length - 1
       <span class="breadcrumbs__separator" aria-hidden="true">/</span>`).join('\n')
 
 // Previous / next buttons beside the X
-const STEPS = { prev: ['Previous', 'chevron-up'], next: ['Next', 'chevron-down'] }
+const STEPS = { prev: ['Previous', 'chevron-left'], next: ['Next', 'chevron-right'] }
 
 const stepperGroup = (buttons, attributes = '') => `<div class="project-detail__steppers" role="group" aria-label="Gallery"${attributes}>
 ${buttons.map(button => `  ${button}`).join('\n')}

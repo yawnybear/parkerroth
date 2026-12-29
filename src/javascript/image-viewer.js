@@ -98,7 +98,6 @@ PageContent.onLoad((main, signal) => {
     viewer.className = 'project-detail__viewer'
     const image = document.createElement('div')
     image.className = 'project-detail__viewer-image'
-    image.classList.toggle('project-detail__viewer-image--portrait', ratio < 1)
     image.style.setProperty('--_project-detail-viewer-ratio', ratio.toFixed(4))
     image.setAttribute('role', 'img')
     image.setAttribute('aria-label', `${projectTitle}, image ${n}`)
