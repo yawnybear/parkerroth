@@ -13,8 +13,8 @@
     display: flex;
     align-items: stretch;
     padding: var(--_carousel-hover-room) var(--_carousel-bleed);
-    /* Only room for the last card's hover grow, so a row whose cards are all in view doesn't scroll */
-    padding-inline-end: min(var(--_carousel-hover-room), var(--_carousel-bleed));
+    /* The last card stops nearer the edge than the first one starts */
+    padding-inline-end: min(var(--op-space-2x-large), var(--_carousel-bleed));
     margin: calc(var(--_carousel-hover-room) * -1) calc(var(--_carousel-bleed) * -1);
     gap: var(--op-space-medium);
     list-style: none;
@@ -49,6 +49,29 @@
     /* A mask, because an inset box-shadow would paint beneath the cards */
     .carousel__track {
       mask-image: linear-gradient(to right, transparent, #000 var(--_carousel-bleed));
+    }
+  }
+
+  /*
+    Two rows: a large card fills both, and default cards pair up beside it. Not on phones,
+    where default cards are as tall as large ones.
+  */
+  &.carousel--stacked {
+    @media (width > 768px) {
+      .carousel__track {
+        display: grid;
+        grid-auto-columns: max-content;
+        grid-auto-flow: column;
+        grid-template-rows: repeat(2, auto);
+      }
+
+      .carousel__item:has(> .card--large) {
+        grid-row: span 2;
+      }
+
+      .card {
+        block-size: 100%;
+      }
     }
   }
 

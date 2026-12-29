@@ -96,8 +96,8 @@ const smallCard = ({ name, href, cover }) => `<a class="card card--small" href="
   ${cardMedia(cover)}
 </a>`
 
-// A labelled row of cards.
-const carousel = ({ label, cards }) => `<section class="carousel carousel--full-bleed" data-carousel aria-label="${label}">
+// A labelled row of cards. stacked: default cards pair up beside the large one.
+const carousel = ({ label, cards, stacked }) => `<section class="carousel carousel--full-bleed${stacked ? ' carousel--stacked' : ''}" data-carousel aria-label="${label}">
   <header class="content-header">
     <div class="breadcrumbs">
       <h2 class="breadcrumbs__label">${label}</h2>
@@ -353,7 +353,6 @@ const rivals = {
   description: 'Two of the most successful NCAA basketball coaches in history, Mike Krzyzewski and Roy Williams, meet for a rare in-depth conversation, something they never did together during their coaching careers at Duke and North Carolina.',
   year: '2024',
   tags: ['Assistant Editor'],
-  large: true,
   cover: findPhoto('rivals-reunited/rivals-reunited'),
   video: { url: 'https://www.espn.com/watch/player/_/id/4289687', site: 'ESPN', poster: findPhoto('rivals-reunited/rivals-reunited') },
 }
@@ -364,7 +363,6 @@ const afterAction = {
   description: 'Hosted by Air Force combat veteran Stacy Pearsall, “After Action” reveals the experiences of 21 diverse veterans from across the country. Conversations about life before, during and after action provide a deeper appreciation for those who’ve served.',
   year: '2023',
   tags: ['Editor'],
-  large: true,
   cover: findPhoto('after-action/evok5rr-background-ybb0xqj'),
   video: { url: 'https://www.afteractionshow.org/', site: 'afteractionshow.org', poster: findPhoto('after-action/evok5rr-background-ybb0xqj') },
 }
@@ -375,7 +373,6 @@ const breakaway = {
   href: 'documentary-nhl-breakaway.html',
   year: '2023',
   tags: ['Editor'],
-  large: true,
   video: { url: 'https://nhlbreakaway.com/onboarding', site: 'nhlbreakaway.com' },
 }
 
@@ -424,7 +421,7 @@ const CATEGORIES = [
     body: project => [hero(), copy(project), grid(3), copy({}), grid(3)] },
   { key: 'brand', label: 'Brand', page: 'index.html', nav: 'design', count: 5, card: 'small',
     body: project => [hero(), copy(project), grid(3)] },
-  { key: 'design-experimental', label: 'Experimental', page: 'index.html', nav: 'design', count: 5, card: 'small',
+  { key: 'design-experimental', label: 'Experimental', page: 'index.html', nav: 'design', count: 5, card: 'default',
     body: project => [hero(), copy(project), grid(3)] },
   { key: 'documentary', label: 'Documentary', page: 'video.html', nav: 'video', projects: [origin, afterAction, rivals, breakaway], card: 'default',
     body: project => [
@@ -445,7 +442,7 @@ const projectsOf = category => (category.projects ?? placeholders(category.key, 
   ({ ...project, tags: project.tags ?? (hasTags(category, i + 1) ? PLACEHOLDER_TAGS : []) }))
 
 const cardsFor = category => projectsOf(category).map(project => (category.card === 'small' ? smallCard : projectCard)(project))
-const rowsFor = page => CATEGORIES.filter(c => c.page === page && c.card !== 'tile').map(c => ({ label: c.label, cards: cardsFor(c) }))
+const rowsFor = page => CATEGORIES.filter(c => c.page === page && c.card !== 'tile').map(c => ({ label: c.label, cards: cardsFor(c), stacked: projectsOf(c).some(p => p.large) }))
 const galleriesFor = page => CATEGORIES.filter(c => c.page === page && c.card === 'tile').map(c => ({ label: c.label, projects: projectsOf(c) }))
 
 const pages = {
