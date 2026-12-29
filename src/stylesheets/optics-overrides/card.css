@@ -9,7 +9,7 @@
   background-color: var(--pr-color-neutral);
   color: var(--pr-color-text);
   gap: var(--op-space-x-large);
-  inline-size: 57.2rem;
+  inline-size: 57.2rem; /* in a carousel, the item's width (carousel.css) */
   max-inline-size: 100%;
   text-decoration: none;
   transition: var(--pr-hover-scale-transition);
@@ -38,8 +38,8 @@
     overflow: hidden;
     border-radius: var(--pr-radius-m);
     background-color: var(--pr-color-beige);
-    block-size: 20rem;
-    inline-size: 20rem;
+    block-size: var(--pr-thumbnail-size);
+    inline-size: var(--pr-thumbnail-size);
     object-fit: cover;
   }
 
@@ -114,13 +114,12 @@
     }
   }
 
-  /* No room beside the picture on phones: default cards stack too */
-  @media (width <= 768px) {
+  /* No room beside the picture in a narrow carousel item: default cards stack too */
+  @container (inline-size < 480px) {
     &:not(.card--small) {
       flex-direction: column;
       block-size: 100%;
       gap: var(--op-space-medium);
-      inline-size: min(57.2rem, 100vw - var(--pr-page-gutter) * 2);
 
       .card__media {
         aspect-ratio: 2;

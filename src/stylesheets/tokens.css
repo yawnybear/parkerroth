@@ -24,6 +24,7 @@
   --pr-hover-scale-transition: transform 160ms ease-out;
 
   --pr-page-gutter: 5.6rem;
+  --pr-thumbnail-size: 20rem; /* a card's picture, and a listing gallery's images */
 
   --pr-page-padding-block: var(--op-space-3x-large);
 

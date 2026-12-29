@@ -96,17 +96,20 @@ const smallCard = ({ name, href, cover }) => `<a class="card card--small" href="
   ${cardMedia(cover)}
 </a>`
 
-// A labelled row of cards. stacked: default cards pair up beside the large one.
-const carousel = ({ label, cards, stacked }) => `<section class="carousel carousel--full-bleed${stacked ? ' carousel--stacked' : ''}" data-carousel aria-label="${label}">
-  <header class="content-header">
+// A section's label, and the buttons that show while it scrolls sideways (carousel.js)
+const sectionHeader = (label, controls = true) => `  <header class="content-header">
     <div class="breadcrumbs">
       <h2 class="breadcrumbs__label">${label}</h2>
-    </div>
+    </div>${controls ? `
     <div class="content-header__aside carousel__controls">
       <button class="btn btn--icon" type="button" data-carousel-prev aria-label="Previous ${label}">${icon('chevron-left')}</button>
       <button class="btn btn--icon" type="button" data-carousel-next aria-label="Next ${label}">${icon('chevron-right')}</button>
-    </div>
-  </header>
+    </div>` : ''}
+  </header>`
+
+// A labelled row of cards. stacked: default cards pair up beside the large one.
+const carousel = ({ label, cards, stacked }) => `<section class="carousel carousel--full-bleed${stacked ? ' carousel--stacked' : ''}" data-carousel aria-label="${label}">
+${sectionHeader(label)}
   <ul class="carousel__track" data-carousel-track>
 ${cards.map(card => `    <li class="carousel__item">\n${indent(card, 6)}\n    </li>`).join('\n')}
   </ul>
@@ -115,13 +118,9 @@ ${cards.map(card => `    <li class="carousel__item">\n${indent(card, 6)}\n    </
 // A square container for an image, cropped to fill it, or a blank placeholder
 const gridItem = photo => `<span class="media-grid__item">${photo ? `<img class="media-grid__image" src="${photo.small}" alt="" loading="lazy" decoding="async">` : ''}</span>`
 
-// A labelled grid of photo tiles, in a container like a project page's.
-const gallery = ({ label, projects }) => `<section class="page-content__section" aria-label="${label}">
-  <header class="content-header">
-    <div class="breadcrumbs">
-      <h2 class="breadcrumbs__label">${label}</h2>
-    </div>
-  </header>
+// A labelled grid of photo tiles, in a container like a project page's
+const gallery = ({ label, projects }) => `<section class="carousel" aria-label="${label}">
+${sectionHeader(label, false)}
   <ul class="media-grid media-grid--gallery media-grid--inset">
 ${projects.map(({ href, name, cover }) => `    <li><a class="media-grid__link" href="${href}" aria-label="${name}">${gridItem(cover)}</a></li>`).join('\n')}
   </ul>
@@ -339,7 +338,6 @@ const origin = {
   description: `${originSummary} Generations in the making, experience stories of origin from Brandon Ray Cole, Onicas Gaddis, and Yuri Tsuzuki.`,
   year: '2024',
   tags: ['Director', 'Producer', 'Editor'],
-  large: true,
   cover: findPhoto('origin_cotc/brandon-ray-cole/16-9/origin_poster_2-1'),
   video: { id: '901367541', poster: findPhoto('origin_cotc/brandon-ray-cole/16-9/origin_poster_2-1_alt') },
   photos: ['brandon-ray-cole', 'onicas-gaddis', 'yuri-tsuzuki'].flatMap(artist =>
@@ -415,11 +413,12 @@ const placeholders = (key, count) =>
 // card: 'default' or 'small' (just a picture) in a row, or 'tile' in a gallery; tags: which cards show placeholder tags.
 // count: placeholder projects, or projects: real ones ({ name, href, cover, photos }; large: a card with its picture on top;
 // summary: the card's own copy; tags: its roles; year: shown on its page).
+// steps: its pages are single photos, with previous / next buttons between them.
 // body: the detail page's layout, given the project.
 const CATEGORIES = [
   { key: 'product', label: 'Product', page: 'index.html', nav: 'design', projects: [propertyIntel, ...placeholders('product', 3)], card: 'default', tags: [4],
     body: project => [hero(), copy(project), grid(3), copy({}), grid(3)] },
-  { key: 'brand', label: 'Brand', page: 'index.html', nav: 'design', count: 5, card: 'small',
+  { key: 'brand', label: 'Brand', page: 'index.html', nav: 'design', count: 5, card: 'tile',
     body: project => [hero(), copy(project), grid(3)] },
   { key: 'design-experimental', label: 'Experimental', page: 'index.html', nav: 'design', count: 5, card: 'default',
     body: project => [hero(), copy(project), grid(3)] },
@@ -429,11 +428,11 @@ const CATEGORIES = [
       copy(project),
       ...(project.photos ? [photoGrid(project.photos, ['cinema'])] : []),
     ] },
-  { key: 'experimental', label: 'Experimental', page: 'video.html', nav: 'video', projects: [hitPlay, ...experimental], card: 'small',
+  { key: 'experimental', label: 'Experimental', page: 'video.html', nav: 'video', projects: [hitPlay, ...experimental], card: 'tile',
     body: project => [vimeo(project.video, project.name), copy(project)] },
   { key: 'photo-documentary', label: 'Documentary', page: 'photo.html', nav: 'photo', projects: documentaryProjects, card: 'default',
     body: project => [heroPhoto(project.cover, project.name), copy(project), photoGrid(project.photos)] },
-  { key: 'photo', label: 'Street', page: 'photo.html', nav: 'photo', projects: streetProjects, card: 'tile',
+  { key: 'photo', label: 'Street', page: 'photo.html', nav: 'photo', projects: streetProjects, card: 'tile', steps: true,
     body: ({ name, cover }) => [fullPhoto(cover, name)] },
 ]
 
@@ -442,26 +441,28 @@ const projectsOf = category => (category.projects ?? placeholders(category.key, 
   ({ ...project, tags: project.tags ?? (hasTags(category, i + 1) ? PLACEHOLDER_TAGS : []) }))
 
 const cardsFor = category => projectsOf(category).map(project => (category.card === 'small' ? smallCard : projectCard)(project))
-const rowsFor = page => CATEGORIES.filter(c => c.page === page && c.card !== 'tile').map(c => ({ label: c.label, cards: cardsFor(c), stacked: projectsOf(c).some(p => p.large) }))
-const galleriesFor = page => CATEGORIES.filter(c => c.page === page && c.card === 'tile').map(c => ({ label: c.label, projects: projectsOf(c) }))
+// A listing's sections, in the order of the table: a gallery for tiles, otherwise a row of cards
+const sectionsFor = page => CATEGORIES.filter(c => c.page === page).map(c => c.card === 'tile'
+  ? gallery({ label: c.label, projects: projectsOf(c) })
+  : carousel({ label: c.label, cards: cardsFor(c), stacked: projectsOf(c).some(p => p.large) })).join('\n')
 
 const pages = {
   'index.html': page({
     title: sectionTitle('design'),
     active: 'design',
-    main: pageHeading('design') + rowsFor('index.html').map(carousel).join('\n'),
+    main: pageHeading('design') + sectionsFor('index.html'),
   }),
 
   'video.html': page({
     title: sectionTitle('video'),
     active: 'video',
-    main: pageHeading('video') + rowsFor('video.html').map(carousel).join('\n'),
+    main: pageHeading('video') + sectionsFor('video.html'),
   }),
 
   'photo.html': page({
     title: sectionTitle('photo'),
     active: 'photo',
-    main: pageHeading('photo') + [...rowsFor('photo.html').map(carousel), ...galleriesFor('photo.html').map(gallery)].join('\n'),
+    main: pageHeading('photo') + sectionsFor('photo.html'),
   }),
 
   // One panel, laid out like a project page. It isn't opened from a listing, so its X
@@ -499,7 +500,7 @@ for (const category of CATEGORIES) {
         trail: [{ label: category.label, href: category.page }, { label: project.crumb ?? project.name }],
         closeHref: category.page,
         body: category.body(project).join('\n'),
-        neighbours: category.card === 'tile' ? { prev: projects[i - 1], next: projects[i + 1] } : null,
+        neighbours: category.steps ? { prev: projects[i - 1], next: projects[i + 1] } : null,
       }),
     })
   }

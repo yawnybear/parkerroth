@@ -46,17 +46,24 @@
   }
 
   /*
-    A gallery always sits in a container. On a project page that is the page's panel; a
-    gallery on a listing page brings its own, padded like the cards above it (card.css).
+    A gallery on a listing page, in a container padded like the cards (card.css): as many
+    images to a row as fit at the size of a card's picture, grown to fill it. (On a project
+    page, a gallery sits in the page's panel.)
   */
   &.media-grid--gallery {
     --_media-grid-hover-scale: var(--pr-hover-scale);
+    --_media-grid-column: var(--pr-thumbnail-size);
 
     padding: var(--op-space-large);
     border-radius: var(--pr-radius-xl);
     background-color: var(--pr-color-neutral);
     gap: var(--op-space-large);
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(var(--_media-grid-column), 1fr));
+
+    /* Phones, where a card's picture goes on top (card.css): two images across */
+    @container (inline-size < 480px) {
+      --_media-grid-column: calc((100cqi - 3 * var(--op-space-large)) / 2);
+    }
   }
 
   &.media-grid--cinema {
@@ -74,9 +81,5 @@
   @media (width <= 768px) {
     gap: var(--op-space-medium);
     grid-template-columns: repeat(2, minmax(0, 1fr));
-
-    &.media-grid--gallery {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
   }
 }

@@ -1,5 +1,6 @@
 .carousel {
   --_carousel-bleed: 0rem;
+  --_carousel-gap: var(--op-space-large); /* a gallery's gap (media-grid.css) */
 
   /* Vertical room so cards scaled on hover aren't clipped (overflow-x also clips y) */
   --_carousel-hover-room: var(--op-space-small);
@@ -7,16 +8,15 @@
   display: flex;
   min-inline-size: 0;
   flex-direction: column;
+  container-type: inline-size; /* cards are sized from it */
   gap: var(--op-space-large);
 
   .carousel__track {
     display: flex;
     align-items: stretch;
     padding: var(--_carousel-hover-room) var(--_carousel-bleed);
-    /* The last card stops nearer the edge than the first one starts */
-    padding-inline-end: min(var(--op-space-2x-large), var(--_carousel-bleed));
     margin: calc(var(--_carousel-hover-room) * -1) calc(var(--_carousel-bleed) * -1);
-    gap: var(--op-space-medium);
+    gap: var(--_carousel-gap);
     list-style: none;
     overflow-x: auto;
     overscroll-behavior-inline: contain;
@@ -33,6 +33,28 @@
   .carousel__item {
     flex: 0 0 auto;
     scroll-snap-align: start;
+
+    /*
+      Two cards fill the row, or one where two would be too narrow.
+    */
+    &:not(:has(> .card--small)) {
+      container-type: inline-size; /* card.css stacks a card that gets too narrow */
+      inline-size: calc((100cqi - var(--_carousel-gap)) / 2);
+
+      @container (inline-size < 740px) {
+        inline-size: 100cqi;
+      }
+
+      /* Very large screens: three */
+      @container (inline-size >= 1600px) {
+        inline-size: calc((100cqi - 2 * var(--_carousel-gap)) / 3);
+      }
+
+      .card {
+        block-size: 100%;
+        inline-size: 100%;
+      }
+    }
   }
 
   .carousel__controls {
@@ -67,10 +89,6 @@
 
       .carousel__item:has(> .card--large) {
         grid-row: span 2;
-      }
-
-      .card {
-        block-size: 100%;
       }
     }
   }
