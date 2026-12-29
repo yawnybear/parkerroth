@@ -58,10 +58,15 @@ PageContent.onLoad((main, signal) => {
     if (focused?.disabled && steppers.includes(focused)) steppers.find(b => !b.disabled)?.focus({ preventScroll: true })
   }
 
-  // The X closes the open image; with none open, it closes the project
+  // The X closes the open image; with none open, it closes the project. A page with
+  // nothing to close (About) has no href on its X, which hides until an image is open.
   function updateClose(n) {
-    closeLink?.setAttribute('href', n === null ? closeHref : projectHref)
-    closeLink?.setAttribute('aria-label', n === null ? 'Close' : 'Close image')
+    if (!closeLink) return
+    const href = n === null ? closeHref : projectHref
+    if (href) closeLink.setAttribute('href', href)
+    else closeLink.removeAttribute('href')
+    closeLink.hidden = !href
+    closeLink.setAttribute('aria-label', n === null ? 'Close' : 'Close image')
   }
 
   function render(n) {

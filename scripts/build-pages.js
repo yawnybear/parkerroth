@@ -9,8 +9,8 @@ const FEATHER = require('feather-icons/dist/icons.json')
 const ROOT = path.join(__dirname, '..')
 const PHOTOS = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/images/photos.json'), 'utf8'))
 
-// Every page's meta description
-const DESCRIPTION = 'Crafting thoughtful design, documenting authentic moments, and sharing stories in everything I do.'
+// Every page's meta description, and the About page's text
+const DESCRIPTION = 'Crafting thoughtful product design, documenting authentic moments on film, and sharing stories in everything I do.'
 
 const LOREM = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.'
 const LOREM_LONG = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.'
@@ -20,12 +20,14 @@ const ICONS = {
   design: ['design.svg', '33.0337', '26.4886'],
   video: ['video.svg', '38.8075', '25.9164'],
   photo: ['photo.svg', '39.9305', '26.3003'],
+  story: ['story.svg', '28.0001', '29.1198'],
 }
 
 const NAV = [
   { key: 'design', label: 'Design', icon: 'design', href: 'index.html' },
   { key: 'video', label: 'Video', icon: 'video', href: 'video.html' },
   { key: 'photo', label: 'Photo', icon: 'photo', href: 'photo.html' },
+  { key: 'about', label: 'About', icon: 'story', href: 'about.html' },
 ]
 
 const indent = (str, n) => str.split('\n').map(l => (l ? ' '.repeat(n) + l : l)).join('\n')
@@ -463,6 +465,29 @@ const pages = {
     title: sectionTitle('photo'),
     active: 'photo',
     main: pageHeading('photo') + [...rowsFor('photo.html').map(carousel), ...galleriesFor('photo.html').map(gallery)].join('\n'),
+  }),
+
+  // One panel, laid out like a project page. It isn't opened from a listing, so its X
+  // (no href) only shows while one of its images is open (image-viewer.js).
+  'about.html': page({
+    title: sectionTitle('about'),
+    active: 'about',
+    main: `<article class="project-detail">
+  <header class="content-header">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <span class="breadcrumbs__label" aria-current="page">About</span>
+    </nav>
+    <div class="content-header__aside">
+${indent(imageSteppers(), 6)}
+      <a class="btn btn--icon project-detail__close" data-close hidden aria-label="Close">${icon('x')}</a>
+    </div>
+  </header>
+  <div class="project-detail__body">
+    <div class="project-detail__content">
+${indent(numberImages([hero(), copy({ name: 'Parker Douglas Roth', description: DESCRIPTION }), grid(6)].join('\n')), 6)}
+    </div>
+  </div>
+</article>`,
   }),
 }
 

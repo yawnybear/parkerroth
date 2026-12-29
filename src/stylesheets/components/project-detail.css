@@ -13,6 +13,12 @@
     }
   }
 
+  /* Keeps its space while hidden, so the header doesn't change height when an image opens */
+  .project-detail__close[hidden] {
+    display: inline-flex;
+    visibility: hidden;
+  }
+
   .project-detail__body {
     --_project-detail-padding: var(--op-space-large);
 
