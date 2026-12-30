@@ -6,7 +6,7 @@
   display: flex;
   flex-direction: column;
   padding: var(--_page-content-padding-block) var(--_page-content-padding-inline);
-  gap: var(--op-space-3x-large);
+  gap: var(--_page-content-padding-inline); /* above the footer's line: the same as beside the content */
 
   .page-content__main {
     display: flex;
