@@ -42,7 +42,7 @@
     --_btn-font-size: var(--op-font-x-large);
     --_btn-padding-block: 0.48rem;
     --_btn-padding-inline: 1.44rem;
-    --_btn-radius: 1.92rem;
+    --_btn-radius: var(--pr-button-radius-medium);
     --_btn-icon-size: 2.4rem;
   }
 
@@ -61,7 +61,7 @@
       --_btn-font-size: var(--op-font-x-large);
       --_btn-padding-block: 0.48rem;
       --_btn-padding-inline: 1.44rem;
-      --_btn-radius: 1.92rem;
+      --_btn-radius: var(--pr-button-radius-medium);
       --_btn-icon-size: 2.4rem;
     }
   }

@@ -1,14 +1,30 @@
 .tag {
-  padding: var(--op-space-x-small);
+  padding: var(--op-space-x-small) var(--op-space-small);
   border: var(--op-border-width) solid var(--pr-color-neutral);
   border-radius: var(--pr-radius-m);
   background-color: var(--pr-color-beige);
-  block-size: 3.6rem;
-  color: var(--pr-color-text);
+  block-size: var(--pr-tag-height);
+  color: var(--pr-color-sub-text-alt);
   font-size: var(--op-font-small);
-  font-weight: var(--op-font-weight-medium);
+  font-weight: var(--op-font-weight-normal);
   letter-spacing: normal;
   line-height: normal;
   min-inline-size: 3.6rem;
   text-transform: uppercase;
+
+  /* As tall as the buttons in a content header: a gallery's count */
+  &.tag--large {
+    block-size: 4rem;
+    color: var(--pr-color-text);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--op-font-weight-medium);
+    min-inline-size: 4rem;
+    padding-inline: var(--op-space-x-small); /* two digits still fit the square */
+
+    @media (width <= 768px) {
+      border-radius: var(--pr-button-radius-medium);
+      block-size: var(--pr-button-height-medium);
+      min-inline-size: var(--pr-button-height-medium);
+    }
+  }
 }

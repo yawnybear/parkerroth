@@ -14,7 +14,27 @@
 }
 
 ::view-transition-group(side-panel) {
-  z-index: 2;
+  z-index: 3;
+}
+
+/*
+  On its own, so it isn't mixed into the page's fade. Pages open at the top with the footer
+  below the fold, so it fades where it was, beneath the panel, rather than moving
+  (holdFooter in soft-navigation.js).
+*/
+.site-footer {
+  view-transition-name: site-footer;
+}
+
+::view-transition-old(site-footer),
+::view-transition-new(site-footer) {
+  animation-duration: 120ms;
+}
+
+::view-transition-group(project-detail),
+::view-transition-group(project-picture),
+::view-transition-group(project-image) {
+  z-index: 1;
 }
 
 /*
@@ -32,7 +52,7 @@
 }
 
 ::view-transition-group(*.content-header) {
-  z-index: 1;
+  z-index: 2;
 }
 
 /* The bar is solid from the first frame coming in, and fades going out */
@@ -44,8 +64,30 @@
   animation: none;
 }
 
+/* Solid until the panel, which passes behind it, has cleared it */
 ::view-transition-old(project-detail-header) {
+  animation-delay: 160ms;
   animation-duration: 120ms;
+  animation-fill-mode: both;
+}
+
+/*
+  Between a listing and a page, the header swaps at once: the old one is never seen again.
+  A listing's section header in the same place shares the name (nameHeader in
+  soft-navigation.js), so a section label that is also in the breadcrumb stays put.
+*/
+::view-transition-group(project-detail-header) {
+  z-index: 2;
+}
+
+html[data-page-transition] {
+  &::view-transition-old(project-detail-header) {
+    display: none;
+  }
+
+  &::view-transition-new(project-detail-header) {
+    animation: none;
+  }
 }
 
 /* A bar that starts out floating has its background from the first frame */
@@ -58,7 +100,7 @@
   overflow: clip;
   border-radius: var(--pr-radius-xl);
   background-color: var(--pr-color-neutral);
-  animation-duration: 420ms;
+  animation-duration: 320ms;
   animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -71,14 +113,76 @@
 }
 
 /*
-  An opened image: thumbnails are square and photos usually aren't, so both snapshots
-  cover the morphing box and are cropped by it, never stretched or letterboxed.
+  A panel that reaches past the screen morphs between the parts of it on screen, with each
+  snapshot held where it was. The attribute and positions are set by soft-navigation.js.
 */
+html[data-panel-morph] {
+  &::view-transition-group(project-detail) {
+    animation-name: panel-morph;
+  }
+
+  &::view-transition-old(project-detail) {
+    object-position: 0 var(--panel-morph-old-shift);
+  }
+
+  &::view-transition-new(project-detail) {
+    object-position: 0 var(--panel-morph-new-shift);
+  }
+}
+
+/*
+  Between a card and its page, the page is scaled to the morphing box's width, so its picture
+  reaches both edges from the start instead of being cut off by them. The card keeps its
+  size. The attribute is set by soft-navigation.js.
+*/
+html[data-page-transition='open']::view-transition-new(project-detail),
+html[data-page-transition='close']::view-transition-old(project-detail) {
+  block-size: auto;
+  object-fit: fill;
+  object-position: 0 0;
+}
+
+html[data-page-transition='open']::view-transition-new(project-detail) {
+  margin-block-start: var(--panel-morph-new-scroll, 0%); /* a percentage of the width, so it scales too */
+}
+
+html[data-page-transition='close']::view-transition-old(project-detail) {
+  margin-block-start: var(--panel-morph-old-scroll, 0%);
+}
+
+@keyframes panel-morph {
+  from {
+    block-size: var(--panel-morph-from-height);
+    inline-size: var(--panel-morph-from-width);
+    transform: translate(
+      var(--panel-morph-from-left),
+      calc(var(--panel-morph-from-top) + var(--panel-morph-offset, 0px))
+    );
+  }
+
+  to {
+    block-size: var(--panel-morph-to-height);
+    inline-size: var(--panel-morph-to-width);
+    transform: translate(
+      var(--panel-morph-to-left),
+      calc(var(--panel-morph-to-top) + var(--panel-morph-offset, 0px))
+    );
+  }
+}
+
+/*
+  An opened image, or a card's picture on its way to its page: thumbnails are square and
+  photos usually aren't, so both snapshots cover the morphing box and are cropped by it,
+  never stretched or letterboxed.
+*/
+::view-transition-group(project-picture),
 ::view-transition-group(project-image) {
   overflow: clip;
   border-radius: var(--pr-radius-m);
 }
 
+::view-transition-old(project-picture),
+::view-transition-new(project-picture),
 ::view-transition-old(project-image),
 ::view-transition-new(project-image) {
   block-size: 100%;
@@ -86,13 +190,18 @@
   object-fit: cover;
 }
 
+::view-transition-group(project-picture) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
 ::view-transition-old(project-detail) {
-  animation-duration: 160ms;
+  animation-duration: 140ms;
 }
 
 ::view-transition-new(project-detail) {
-  animation-delay: 120ms;
-  animation-duration: 300ms;
+  animation-delay: 60ms;
+  animation-duration: 220ms;
   animation-fill-mode: both;
 }
 

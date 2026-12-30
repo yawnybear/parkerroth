@@ -56,25 +56,25 @@
       <div class="side-panel__menu" id="site-menu" popover>
         <nav class="side-panel__footer" aria-label="Primary">
           <a class="nav-item nav-item--design" href="index.html">
-            <span class="media-icon media-icon--design" aria-hidden="true"><img class="media-icon__image" src="assets/icons/design.svg" width="33.0337" height="26.4886" alt=""></span>
+            <span class="media-icon media-icon--design" aria-hidden="true"><svg class="media-icon__image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m18 13-.654-4.736a4 4 0 0 0-2.756-3.266l-9.163-2.9a2 2 0 0 0-2.017.493l-.82.819a2 2 0 0 0-.492 2.017l2.9 9.163a4 4 0 0 0 3.266 2.756L13 18" /><path d="M18.648 12.352a1.205 1.205 0 0 1 1.704 0l1.296 1.296a1.205 1.205 0 0 1 0 1.704l-6.296 6.296a1.205 1.205 0 0 1-1.704 0l-1.296-1.296a1.205 1.205 0 0 1 0-1.704z" /><path d="m3 3 6.586 6.586" /><circle cx="11" cy="11" r="2" /></svg></span>
             <span class="nav-item__label">Design</span>
           </a>
           <a class="nav-item nav-item--video" href="video.html">
-            <span class="media-icon media-icon--video" aria-hidden="true"><img class="media-icon__image" src="assets/icons/video.svg" width="38.8075" height="25.9164" alt=""></span>
+            <span class="media-icon media-icon--video" aria-hidden="true"><svg class="media-icon__image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /><rect x="2" y="6" width="14" height="12" rx="2" /></svg></span>
             <span class="nav-item__label">Video</span>
           </a>
           <a class="nav-item nav-item--photo nav-item--active" href="photo.html" aria-current="page">
-            <span class="media-icon media-icon--photo" aria-hidden="true"><img class="media-icon__image" src="assets/icons/photo.svg" width="39.9305" height="26.3003" alt=""></span>
+            <span class="media-icon media-icon--photo" aria-hidden="true"><svg class="media-icon__image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" /><circle cx="12" cy="13" r="3" /></svg></span>
             <span class="nav-item__label">Photo</span>
           </a>
           <a class="nav-item nav-item--story" href="about.html">
-            <span class="media-icon media-icon--story" aria-hidden="true"><img class="media-icon__image" src="assets/icons/story.svg" width="28.0001" height="29.1198" alt=""></span>
+            <span class="media-icon media-icon--story" aria-hidden="true"><svg class="media-icon__image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg></span>
             <span class="nav-item__label">About</span>
           </a>
         </nav>
       </div>
     </header>
-    <div class="app-body">
+    <div class="app-body" tabindex="-1">
       <div class="page-content">
         <main class="page-content__main">
           <article class="project-detail">
@@ -86,7 +86,7 @@
                 <span class="breadcrumbs__text" aria-current="page">3</span>
               </nav>
               <div class="content-header__aside">
-                <div class="project-detail__steppers" role="group" aria-label="Gallery">
+                <div class="project-detail__steppers" role="group" aria-label="Gallery" data-page-steppers>
                   <a class="btn btn--icon" href="photo-02.html" data-page-step="prev" data-preload="assets/images/street/000068890024.webp" aria-label="Previous photo"><span class="icon icon--svg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="15 18 9 12 15 6"></polyline></svg></span></a>
                   <a class="btn btn--icon" href="photo-04.html" data-page-step="next" data-preload="assets/images/street/000083260034.webp" aria-label="Next photo"><span class="icon icon--svg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="9 18 15 12 9 6"></polyline></svg></span></a>
                 </div>
@@ -101,7 +101,7 @@
           </article>
         </main>
         <footer class="site-footer page-content__footer">
-          <a class="brand brand--initials" href="index.html" aria-label="Parker Douglas Roth">PdR</a>
+          <a class="brand brand--initials" href="index.html" tabindex="-1" aria-label="Parker Douglas Roth">PdR</a>
           <div class="site-footer__credits">
             <p class="site-footer__credit">Designed by a human</p>
             <p class="site-footer__credit">In Greenville, South Carolina</p>

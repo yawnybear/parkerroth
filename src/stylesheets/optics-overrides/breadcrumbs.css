@@ -29,8 +29,14 @@
     font-weight: var(--op-font-weight-normal);
     min-inline-size: 2.4rem;
 
-    &:hover {
+    /* Focus looks like hover: a ring would sit tight against the text */
+    &:hover,
+    &:focus-visible {
+      outline: none;
       color: var(--pr-color-text);
+      text-decoration: underline;
+      text-decoration-thickness: var(--op-border-width-large);
+      text-underline-offset: 0.2em;
     }
   }
 

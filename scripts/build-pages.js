@@ -15,12 +15,12 @@ const DESCRIPTION = 'Crafting thoughtful product design, documenting authentic m
 const LOREM = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.'
 const LOREM_LONG = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.'
 
-// Intrinsic size of each media icon (see media-icon.css)
+// The nav's icons, from Lucide (lucide.dev); colored in media-icon.css
 const ICONS = {
-  design: ['design.svg', '33.0337', '26.4886'],
-  video: ['video.svg', '38.8075', '25.9164'],
-  photo: ['photo.svg', '39.9305', '26.3003'],
-  story: ['story.svg', '28.0001', '29.1198'],
+  design: 'pen-tool',
+  video: 'video',
+  photo: 'camera',
+  story: 'file-text',
 }
 
 const NAV = [
@@ -33,8 +33,9 @@ const NAV = [
 const indent = (str, n) => str.split('\n').map(l => (l ? ' '.repeat(n) + l : l)).join('\n')
 
 const mediaIcon = type => {
-  const [src, w, h] = ICONS[type]
-  return `<span class="media-icon media-icon--${type}" aria-hidden="true"><img class="media-icon__image" src="assets/icons/${src}" width="${w}" height="${h}" alt=""></span>`
+  const file = require.resolve(`lucide-static/icons/${ICONS[type]}.svg`)
+  const [, shapes] = fs.readFileSync(file, 'utf8').match(/<svg[^>]*>([\s\S]*)<\/svg>/)
+  return `<span class="media-icon media-icon--${type}" aria-hidden="true"><svg class="media-icon__image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" focusable="false">${shapes.trim().replace(/\s*\n\s*/g, '')}</svg></span>`
 }
 
 // A Feather icon (feathericons.com), inlined so it needs no icon font or extra request. Its
@@ -97,21 +98,25 @@ const smallCard = ({ name, href, cover }) => `<a class="card card--small" href="
   ${cardMedia(cover)}
 </a>`
 
-// A section's label, and the buttons that show while it scrolls sideways (carousel.js)
-const sectionHeader = (label, controls = true) => `  <header class="content-header">
+// A section's label, then the buttons that show while it scrolls sideways (carousel.js) or,
+// for a gallery, which doesn't scroll, how many projects it holds
+const sectionHeader = (label, count) => `  <header class="content-header">
     <div class="breadcrumbs">
       <h2 class="breadcrumbs__label">${label}</h2>
-    </div>${controls ? `
-    <div class="content-header__aside carousel__controls">
+    </div>
+${count ? `    <div class="content-header__aside">
+      <span class="tag tag--large">${count}<span class="sr-only"> ${count === 1 ? 'project' : 'projects'}</span></span>
+    </div>` : `    <div class="content-header__aside carousel__controls">
       <button class="btn btn--icon" type="button" data-carousel-prev aria-label="Previous ${label}">${icon('chevron-left')}</button>
       <button class="btn btn--icon" type="button" data-carousel-next aria-label="Next ${label}">${icon('chevron-right')}</button>
-    </div>` : ''}
+    </div>`}
   </header>`
 
-// A labelled row of cards. stacked: default cards pair up beside the large one.
+// A labelled row of cards. Its track is out of the tab order, as is .app-body: Firefox makes
+// anything that scrolls a tab stop of its own. stacked: the first is large, and the others pair up beside it.
 const carousel = ({ label, cards, stacked }) => `<section class="carousel carousel--full-bleed${stacked ? ' carousel--stacked' : ''}" data-carousel aria-label="${label}">
 ${sectionHeader(label)}
-  <ul class="carousel__track" data-carousel-track>
+  <ul class="carousel__track" data-carousel-track tabindex="-1">
 ${cards.map(card => `    <li class="carousel__item">\n${indent(card, 6)}\n    </li>`).join('\n')}
   </ul>
 </section>`
@@ -120,15 +125,16 @@ ${cards.map(card => `    <li class="carousel__item">\n${indent(card, 6)}\n    </
 const gridItem = (photo, size = 'small') => `<span class="media-grid__item">${photo ? `<img class="media-grid__image" src="${photo[size]}" alt="" loading="lazy" decoding="async">` : ''}</span>`
 
 // A labelled grid of photo tiles, in a container like a project page's
-const gallery = ({ label, projects }) => `<section class="carousel" aria-label="${label}">
-${sectionHeader(label, false)}
+const gallery = ({ label, projects }) => `<section class="carousel carousel--gallery" style="--carousel-gallery-count: ${projects.length}" aria-label="${label}">
+${sectionHeader(label, projects.length)}
   <ul class="media-grid media-grid--gallery media-grid--inset">
 ${projects.map(({ href, name, cover }) => `    <li><a class="media-grid__link" href="${href}" aria-label="${name}">${gridItem(cover)}</a></li>`).join('\n')}
   </ul>
 </section>`
 
+// Its logo is out of the tab order too, as in the side panel
 const siteFooter = `<footer class="site-footer page-content__footer">
-  <a class="brand brand--initials" href="index.html" aria-label="Parker Douglas Roth">PdR</a>
+  <a class="brand brand--initials" href="index.html" tabindex="-1" aria-label="Parker Douglas Roth">PdR</a>
   <div class="site-footer__credits">
     <p class="site-footer__credit">Designed by a human</p>
     <p class="site-footer__credit">In Greenville, South Carolina</p>
@@ -191,7 +197,7 @@ ${speculationRules}</head>
 <body>
   <div class="app-with-sidebar">
 ${indent(sidePanel(active), 4)}
-    <div class="app-body">
+    <div class="app-body" tabindex="-1">
       <div class="page-content">
         <main class="page-content__main">
 ${indent(main, 10)}
@@ -225,17 +231,22 @@ ${buttons.map(button => `  ${button}`).join('\n')}
 const imageSteppers = () => stepperGroup(Object.entries(STEPS).map(([step, [label, iconName]]) =>
   `<button class="btn btn--icon" type="button" data-image-step="${step}" aria-label="${label} image">${icon(iconName)}</button>`), ' data-image-steppers hidden')
 
-// A gallery where each photo is its own page: links to its neighbours, disabled at the ends
-const pageSteppers = neighbours => stepperGroup(Object.entries(STEPS).map(([step, [label, iconName]]) => {
+// A page opened from a gallery: links to its neighbours there, disabled at the ends. If the
+// page has images of its own, their buttons take these ones' place while one is open.
+const pageSteppers = ({ noun, ...neighbours }) => stepperGroup(Object.entries(STEPS).map(([step, [label, iconName]]) => {
   const to = neighbours[step]
+  const preload = to?.video?.poster ?? to?.cover
   return to
-    ? `<a class="btn btn--icon" href="${to.href}" data-page-step="${step}" data-preload="${to.cover.large}" aria-label="${label} photo">${icon(iconName)}</a>`
-    : `<button class="btn btn--icon" type="button" data-page-step="${step}" aria-label="${label} photo" disabled>${icon(iconName)}</button>`
-}))
+    ? `<a class="btn btn--icon" href="${to.href}" data-page-step="${step}"${preload ? ` data-preload="${preload.large}"` : ''} aria-label="${label} ${noun}">${icon(iconName)}</a>`
+    : `<button class="btn btn--icon" type="button" data-page-step="${step}" aria-label="${label} ${noun}" disabled>${icon(iconName)}</button>`
+}), ' data-page-steppers')
 
 // name: the page's (hidden) heading, when its body has none
 const detail = ({ name, trail, closeHref, body, neighbours }) => {
-  const steppers = neighbours ? pageSteppers(neighbours) : body.includes('data-image-index') ? imageSteppers() : ''
+  const steppers = [
+    neighbours && pageSteppers(neighbours),
+    body.includes('data-image-index') && imageSteppers(),
+  ].filter(Boolean).join('\n')
   return `<article class="project-detail">
 ${body.includes('<h1') ? '' : `  <h1 class="sr-only">${name}</h1>\n`}  <header class="content-header content-header--sticky" data-floating-header>
     <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -338,7 +349,7 @@ const photoGrid = (photos, rows = galleryRows(photos)) => {
   if (tiles.length !== photos.length) throw new Error(`gallery rows ${rows.join(', ')} hold ${tiles.length} photos, not ${photos.length}`)
   const wideTiles = galleryRows(photos, WIDE_ROWS, WIDE_RHYTHM).flatMap(row => WIDE_ROWS[row])
   const classNames = (tile, prefix) => tile.split(' ').map(name => `media-grid__tile--${prefix}${name}`)
-  return `<ul class="media-grid media-grid--rows media-grid--inset">
+  return `<ul class="project-detail__gallery media-grid media-grid--rows media-grid--inset">
 ${photos.map((photo, i) => {
   const classes = [...classNames(tiles[i], ''), ...classNames(wideTiles[i], 'wide-')].join(' ')
   const data = photo ? ` data-image-src="${photo.large}" data-image-ratio="${(photo.width / photo.height).toFixed(4)}"` : ''
@@ -467,10 +478,10 @@ const placeholders = (key, count) =>
   Array.from({ length: count }, (_, i) => ({ name: TITLE, href: `${key}-${pad(i + 1)}.html` }))
 
 // label: section label + breadcrumb category; page: the listing it lives on.
-// card: 'default' or 'small' (just a picture) in a row, or 'tile' in a gallery; tags: which cards show placeholder tags.
-// count: placeholder projects, or projects: real ones ({ name, href, cover, photos }; large: a card with its picture on top;
+// card: 'default' or 'small' (just a picture) in a row, whose first default card is large, or 'tile' in a gallery; tags: which cards show placeholder tags.
+// count: placeholder projects, or projects: real ones ({ name, href, cover, photos };
 // summary: the card's own copy; tags: its roles; year: shown on its page).
-// steps: its pages are single photos, with previous / next buttons between them.
+// noun: what the previous / next buttons between a gallery's pages call them, if not projects.
 // body: the detail page's layout, given the project.
 const CATEGORIES = [
   { key: 'product', label: 'Product', page: 'index.html', nav: 'design', projects: [propertyIntel, ...placeholders('product', 3)], card: 'default', tags: [4],
@@ -489,7 +500,7 @@ const CATEGORIES = [
     body: project => [vimeo(project.video, project.name), copy(project)] },
   { key: 'photo-documentary', label: 'Documentary', page: 'photo.html', nav: 'photo', projects: documentaryProjects, card: 'default',
     body: project => [heroPhoto(project.cover, project.name), copy(project), photoGrid(project.photos)] },
-  { key: 'photo', label: 'Street', page: 'photo.html', nav: 'photo', projects: streetProjects, card: 'tile', steps: true,
+  { key: 'photo', label: 'Street', page: 'photo.html', nav: 'photo', projects: streetProjects, card: 'tile', noun: 'photo',
     body: ({ name, cover }) => [fullPhoto(cover, name)] },
 ]
 
@@ -497,11 +508,12 @@ const hasTags = (category, i) => category.tags === 'all' || (category.tags || []
 const projectsOf = category => (category.projects ?? placeholders(category.key, category.count)).map((project, i) =>
   ({ ...project, tags: project.tags ?? (hasTags(category, i + 1) ? PLACEHOLDER_TAGS : []) }))
 
-const cardsFor = category => projectsOf(category).map(project => (category.card === 'small' ? smallCard : projectCard)(project))
+const cardsFor = category => projectsOf(category).map((project, i) =>
+  category.card === 'small' ? smallCard(project) : projectCard({ ...project, large: i === 0 }))
 // A listing's sections, in the order of the table: a gallery for tiles, otherwise a row of cards
 const sectionsFor = page => CATEGORIES.filter(c => c.page === page).map(c => c.card === 'tile'
   ? gallery({ label: c.label, projects: projectsOf(c) })
-  : carousel({ label: c.label, cards: cardsFor(c), stacked: projectsOf(c).some(p => p.large) })).join('\n')
+  : carousel({ label: c.label, cards: cardsFor(c), stacked: c.card === 'default' })).join('\n')
 
 const pages = {
   'index.html': page({
@@ -557,7 +569,10 @@ for (const category of CATEGORIES) {
         trail: [{ label: category.label, href: category.page }, { label: project.crumb ?? project.name }],
         closeHref: category.page,
         body: category.body(project).join('\n'),
-        neighbours: category.steps ? { prev: projects[i - 1], next: projects[i + 1] } : null,
+        // A card's page stays focused on its project
+        neighbours: category.card === 'tile'
+          ? { noun: category.noun ?? 'project', prev: projects[i - 1], next: projects[i + 1] }
+          : null,
       }),
     })
   }

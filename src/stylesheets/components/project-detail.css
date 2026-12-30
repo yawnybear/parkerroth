@@ -55,8 +55,9 @@
     gap: var(--op-space-3x-large);
   }
 
-  /* Pictures (the hero, galleries, an opened image) sit at the body's padding; text, at twice that */
-  .project-detail__details {
+  /* The hero (or an opened image) sits at the body's padding; everything under it, at twice that */
+  .project-detail__details,
+  .project-detail__gallery {
     padding-inline: var(--_project-detail-padding);
 
     &:last-child {

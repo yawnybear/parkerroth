@@ -2,8 +2,11 @@
   --_carousel-bleed: 0rem;
   --_carousel-gap: var(--op-space-large); /* a gallery's gap (media-grid.css) */
 
-  /* Vertical room so cards scaled on hover aren't clipped (overflow-x also clips y) */
-  --_carousel-hover-room: var(--op-space-small);
+  /*
+    Vertical room so cards scaled on hover, and their focus ring, aren't clipped (overflow-x
+    also clips y). All of the gap to the header above and the section below.
+  */
+  --_carousel-hover-room: var(--op-space-large);
 
   display: flex;
   min-inline-size: 0;
@@ -75,11 +78,32 @@
   }
 
   /*
-    Two rows: a large card fills both, and default cards pair up beside it. Not on phones,
-    where default cards are as tall as large ones.
+    A gallery (media-grid.css) in place of the track. With too few images to fill a row, it
+    is only as wide as they are. --carousel-gallery-count is set in the markup.
+  */
+  &.carousel--gallery {
+    > .media-grid {
+      --carousel-gallery-column: var(--pr-thumbnail-size);
+
+      inline-size: 100%;
+      max-inline-size: calc(
+        var(--carousel-gallery-count) * (var(--carousel-gallery-column) + var(--_carousel-gap)) + var(--_carousel-gap)
+      );
+
+      /* Phones, where a card's picture goes on top (card.css): two images across */
+      @container (inline-size < 480px) {
+        --carousel-gallery-column: calc((100cqi - 3 * var(--_carousel-gap)) / 2);
+      }
+    }
+  }
+
+  /*
+    Two rows: a large card fills both, and default cards pair up beside it. Only where two
+    cards fit across with their pictures beside the text (480px each, see card.css, and the
+    gap); narrower, it is a plain row.
   */
   &.carousel--stacked {
-    @media (width > 768px) {
+    @container (inline-size >= 980px) {
       .carousel__track {
         display: grid;
         grid-auto-columns: max-content;
