@@ -37,6 +37,11 @@
     flex: 0 0 auto;
     scroll-snap-align: start;
 
+    /* A hovered neighbor scales up into the gap; keep it beneath the focused card's ring */
+    &:has(> .card:focus-visible) {
+      z-index: 1;
+    }
+
     /*
       Two cards fill the row, or one where two would be too narrow.
     */

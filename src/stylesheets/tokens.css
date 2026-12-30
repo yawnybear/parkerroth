@@ -16,6 +16,21 @@
   --pr-color-red: #cd6950;
   --pr-color-green: #50cd99;
 
+  /* Focus rings take the section's color; data-section is on <body> (build-pages.js) */
+  --pr-color-focus: var(--pr-color-blue);
+
+  [data-section='video'] {
+    --pr-color-focus: var(--pr-color-orange);
+  }
+
+  [data-section='photo'] {
+    --pr-color-focus: var(--pr-color-red);
+  }
+
+  [data-section='about'] {
+    --pr-color-focus: var(--pr-color-green);
+  }
+
   --pr-radius-m: var(--op-radius-2x-large);
   --pr-radius-xl: 3.2rem;
 

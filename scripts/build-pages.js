@@ -194,7 +194,7 @@ ${STYLESHEETS.map(href => `  <link rel="stylesheet" href="${href}">`).join('\n')
   <script src="src/javascript/page-transitions.js"></script>
 ${SCRIPTS.map(name => `  <script src="src/javascript/${name}.js" defer></script>`).join('\n')}
 ${speculationRules}</head>
-<body>
+<body data-section="${active}">
   <div class="app-with-sidebar">
 ${indent(sidePanel(active), 4)}
     <div class="app-body" tabindex="-1">
