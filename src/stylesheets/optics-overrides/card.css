@@ -49,7 +49,6 @@
     flex: 1;
     flex-direction: column;
     justify-content: space-between;
-    padding-block-start: var(--op-space-2x-small); /* leaves room for a two-line title */
     gap: var(--op-space-small);
   }
 
@@ -99,14 +98,28 @@
     gap: var(--op-space-medium);
     inline-size: min(57.2rem, 100vw - var(--pr-page-gutter) * 2);
 
+    /*
+      At least this tall; it grows to fill a taller card, such as one beside two others. The
+      details always leave room for three lines of description and a row of tags, so
+      pictures are the same size whatever the copy.
+    */
     .card__media {
-      aspect-ratio: 2; /* the same height on every card; the details take up the difference */
+      flex: 1 0 auto;
+      aspect-ratio: 2;
       block-size: auto;
       inline-size: 100%;
     }
 
     .card__details {
-      padding-block-start: 0;
+      flex: none;
+
+      &:not(:has(> .card__tags)) {
+        padding-block-end: calc(var(--op-space-small) + var(--pr-tag-height));
+      }
+    }
+
+    .card__description {
+      min-block-size: 3lh;
     }
 
     .card__heading {
@@ -125,10 +138,6 @@
         aspect-ratio: 2;
         block-size: auto;
         inline-size: 100%;
-      }
-
-      .card__details {
-        padding-block-start: 0;
       }
 
       .card__heading {

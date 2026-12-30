@@ -111,7 +111,7 @@ ${count ? `    <div class="content-header__aside">
     </div>`}
   </header>`
 
-// A labelled row of cards. stacked: default cards pair up beside the large one.
+// A labelled row of cards. stacked: the first is large, and the others pair up beside it.
 const carousel = ({ label, cards, stacked }) => `<section class="carousel carousel--full-bleed${stacked ? ' carousel--stacked' : ''}" data-carousel aria-label="${label}">
 ${sectionHeader(label)}
   <ul class="carousel__track" data-carousel-track>
@@ -475,8 +475,8 @@ const placeholders = (key, count) =>
   Array.from({ length: count }, (_, i) => ({ name: TITLE, href: `${key}-${pad(i + 1)}.html` }))
 
 // label: section label + breadcrumb category; page: the listing it lives on.
-// card: 'default' or 'small' (just a picture) in a row, or 'tile' in a gallery; tags: which cards show placeholder tags.
-// count: placeholder projects, or projects: real ones ({ name, href, cover, photos }; large: a card with its picture on top;
+// card: 'default' or 'small' (just a picture) in a row, whose first default card is large, or 'tile' in a gallery; tags: which cards show placeholder tags.
+// count: placeholder projects, or projects: real ones ({ name, href, cover, photos };
 // summary: the card's own copy; tags: its roles; year: shown on its page).
 // noun: what the previous / next buttons between a gallery's pages call them, if not projects.
 // body: the detail page's layout, given the project.
@@ -505,11 +505,12 @@ const hasTags = (category, i) => category.tags === 'all' || (category.tags || []
 const projectsOf = category => (category.projects ?? placeholders(category.key, category.count)).map((project, i) =>
   ({ ...project, tags: project.tags ?? (hasTags(category, i + 1) ? PLACEHOLDER_TAGS : []) }))
 
-const cardsFor = category => projectsOf(category).map(project => (category.card === 'small' ? smallCard : projectCard)(project))
+const cardsFor = category => projectsOf(category).map((project, i) =>
+  category.card === 'small' ? smallCard(project) : projectCard({ ...project, large: i === 0 }))
 // A listing's sections, in the order of the table: a gallery for tiles, otherwise a row of cards
 const sectionsFor = page => CATEGORIES.filter(c => c.page === page).map(c => c.card === 'tile'
   ? gallery({ label: c.label, projects: projectsOf(c) })
-  : carousel({ label: c.label, cards: cardsFor(c), stacked: projectsOf(c).some(p => p.large) })).join('\n')
+  : carousel({ label: c.label, cards: cardsFor(c), stacked: c.card === 'default' })).join('\n')
 
 const pages = {
   'index.html': page({

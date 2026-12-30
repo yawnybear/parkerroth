@@ -95,11 +95,12 @@
   }
 
   /*
-    Two rows: a large card fills both, and default cards pair up beside it. Not on phones,
-    where default cards are as tall as large ones.
+    Two rows: a large card fills both, and default cards pair up beside it. Only where two
+    cards fit across with their pictures beside the text (480px each, see card.css, and the
+    gap); narrower, it is a plain row.
   */
   &.carousel--stacked {
-    @media (width > 768px) {
+    @container (inline-size >= 980px) {
       .carousel__track {
         display: grid;
         grid-auto-columns: max-content;

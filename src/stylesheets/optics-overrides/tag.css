@@ -3,7 +3,7 @@
   border: var(--op-border-width) solid var(--pr-color-neutral);
   border-radius: var(--pr-radius-m);
   background-color: var(--pr-color-beige);
-  block-size: 3.6rem;
+  block-size: var(--pr-tag-height);
   color: var(--pr-color-sub-text-alt);
   font-size: var(--op-font-small);
   font-weight: var(--op-font-weight-normal);
