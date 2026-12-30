@@ -349,7 +349,7 @@ const photoGrid = (photos, rows = galleryRows(photos)) => {
   if (tiles.length !== photos.length) throw new Error(`gallery rows ${rows.join(', ')} hold ${tiles.length} photos, not ${photos.length}`)
   const wideTiles = galleryRows(photos, WIDE_ROWS, WIDE_RHYTHM).flatMap(row => WIDE_ROWS[row])
   const classNames = (tile, prefix) => tile.split(' ').map(name => `media-grid__tile--${prefix}${name}`)
-  return `<ul class="media-grid media-grid--rows media-grid--inset">
+  return `<ul class="project-detail__gallery media-grid media-grid--rows media-grid--inset">
 ${photos.map((photo, i) => {
   const classes = [...classNames(tiles[i], ''), ...classNames(wideTiles[i], 'wide-')].join(' ')
   const data = photo ? ` data-image-src="${photo.large}" data-image-ratio="${(photo.width / photo.height).toFixed(4)}"` : ''
