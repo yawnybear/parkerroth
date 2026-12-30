@@ -97,15 +97,18 @@ const smallCard = ({ name, href, cover }) => `<a class="card card--small" href="
   ${cardMedia(cover)}
 </a>`
 
-// A section's label, and the buttons that show while it scrolls sideways (carousel.js)
-const sectionHeader = (label, controls = true) => `  <header class="content-header">
+// A section's label, then the buttons that show while it scrolls sideways (carousel.js) or,
+// for a gallery, which doesn't scroll, how many projects it holds
+const sectionHeader = (label, count) => `  <header class="content-header">
     <div class="breadcrumbs">
       <h2 class="breadcrumbs__label">${label}</h2>
-    </div>${controls ? `
-    <div class="content-header__aside carousel__controls">
+    </div>
+${count ? `    <div class="content-header__aside">
+      <span class="tag tag--large">${count}<span class="sr-only"> ${count === 1 ? 'project' : 'projects'}</span></span>
+    </div>` : `    <div class="content-header__aside carousel__controls">
       <button class="btn btn--icon" type="button" data-carousel-prev aria-label="Previous ${label}">${icon('chevron-left')}</button>
       <button class="btn btn--icon" type="button" data-carousel-next aria-label="Next ${label}">${icon('chevron-right')}</button>
-    </div>` : ''}
+    </div>`}
   </header>`
 
 // A labelled row of cards. stacked: default cards pair up beside the large one.
@@ -120,8 +123,8 @@ ${cards.map(card => `    <li class="carousel__item">\n${indent(card, 6)}\n    </
 const gridItem = (photo, size = 'small') => `<span class="media-grid__item">${photo ? `<img class="media-grid__image" src="${photo[size]}" alt="" loading="lazy" decoding="async">` : ''}</span>`
 
 // A labelled grid of photo tiles, in a container like a project page's
-const gallery = ({ label, projects }) => `<section class="carousel" aria-label="${label}">
-${sectionHeader(label, false)}
+const gallery = ({ label, projects }) => `<section class="carousel carousel--gallery" style="--carousel-gallery-count: ${projects.length}" aria-label="${label}">
+${sectionHeader(label, projects.length)}
   <ul class="media-grid media-grid--gallery media-grid--inset">
 ${projects.map(({ href, name, cover }) => `    <li><a class="media-grid__link" href="${href}" aria-label="${name}">${gridItem(cover)}</a></li>`).join('\n')}
   </ul>

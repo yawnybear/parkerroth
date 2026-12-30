@@ -46,22 +46,16 @@
 
   /*
     A gallery on a listing page, in a container padded like the cards (card.css): as many
-    images to a row as fit at the size of a card's picture, grown to fill it. (On a project
-    page, a gallery sits in the page's panel.)
+    images to a row as fit at the size of a card's picture, grown to fill it. The
+    column size comes from its section (.carousel--gallery in carousel.css).
   */
   &.media-grid--gallery {
     --_media-grid-hover-scale: var(--pr-hover-scale);
-    --_media-grid-column: var(--pr-thumbnail-size);
 
     padding: var(--op-space-large);
     border-radius: var(--pr-radius-xl);
     background-color: var(--pr-color-neutral);
-    grid-template-columns: repeat(auto-fill, minmax(var(--_media-grid-column), 1fr));
-
-    /* Phones, where a card's picture goes on top (card.css): two images across */
-    @container (inline-size < 480px) {
-      --_media-grid-column: calc((100cqi - 3 * var(--op-space-large)) / 2);
-    }
+    grid-template-columns: repeat(auto-fill, minmax(var(--carousel-gallery-column), 1fr));
   }
 
   /*
