@@ -15,12 +15,12 @@ const DESCRIPTION = 'Crafting thoughtful product design, documenting authentic m
 const LOREM = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.'
 const LOREM_LONG = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.'
 
-// Intrinsic size of each media icon (see media-icon.css)
+// The nav's icons, from Lucide (lucide.dev); colored in media-icon.css
 const ICONS = {
-  design: ['design.svg', '33.0337', '26.4886'],
-  video: ['video.svg', '38.8075', '25.9164'],
-  photo: ['photo.svg', '39.9305', '26.3003'],
-  story: ['story.svg', '28.0001', '29.1198'],
+  design: 'pen-tool',
+  video: 'video',
+  photo: 'camera',
+  story: 'file-text',
 }
 
 const NAV = [
@@ -33,8 +33,9 @@ const NAV = [
 const indent = (str, n) => str.split('\n').map(l => (l ? ' '.repeat(n) + l : l)).join('\n')
 
 const mediaIcon = type => {
-  const [src, w, h] = ICONS[type]
-  return `<span class="media-icon media-icon--${type}" aria-hidden="true"><img class="media-icon__image" src="assets/icons/${src}" width="${w}" height="${h}" alt=""></span>`
+  const file = require.resolve(`lucide-static/icons/${ICONS[type]}.svg`)
+  const [, shapes] = fs.readFileSync(file, 'utf8').match(/<svg[^>]*>([\s\S]*)<\/svg>/)
+  return `<span class="media-icon media-icon--${type}" aria-hidden="true"><svg class="media-icon__image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" focusable="false">${shapes.trim().replace(/\s*\n\s*/g, '')}</svg></span>`
 }
 
 // A Feather icon (feathericons.com), inlined so it needs no icon font or extra request. Its

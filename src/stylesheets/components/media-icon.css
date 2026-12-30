@@ -1,41 +1,37 @@
 .media-icon {
-  position: relative;
-  display: inline-block;
+  display: inline-flex;
   flex-shrink: 0;
-  block-size: 40px;
-  inline-size: 40px;
+  align-items: center;
+  justify-content: center;
+  block-size: 4rem;
+  inline-size: 4rem;
 
   .media-icon__image {
-    position: absolute;
     display: block;
-    max-inline-size: none;
+    block-size: 2.8rem;
+    inline-size: 2.8rem;
+
+    /* The line of the buttons' smaller icons (button.css): 2 at 20px, or at 24px on phones */
+    stroke-width: calc(2px * 20 / 28);
+
+    @media (width <= 768px) {
+      stroke-width: calc(2px * 24 / 28);
+    }
   }
 
   &.media-icon--design {
-    .media-icon__image {
-      inset-block-start: 8.32px;
-      inset-inline-start: 3.48px;
-    }
+    color: var(--pr-color-blue);
   }
 
   &.media-icon--video {
-    .media-icon__image {
-      inset-block-start: 7.11px;
-      inset-inline-start: 0.78px;
-    }
+    color: var(--pr-color-orange);
   }
 
   &.media-icon--photo {
-    .media-icon__image {
-      inset-block-start: 5.99px;
-      inset-inline-start: 0.09px;
-    }
+    color: var(--pr-color-red);
   }
 
   &.media-icon--story {
-    .media-icon__image {
-      inset-block-start: 5.26px;
-      inset-inline-start: 5.98px;
-    }
+    color: var(--pr-color-green);
   }
 }

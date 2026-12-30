@@ -22,6 +22,7 @@
   },
   "private": true,
   "devDependencies": {
-    "feather-icons": "^4.29.2"
+    "feather-icons": "^4.29.2",
+    "lucide-static": "^1.96.0"
   }
 }
