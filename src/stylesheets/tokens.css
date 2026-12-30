@@ -29,6 +29,7 @@
   --pr-page-padding-block: var(--op-space-3x-large);
 
   --pr-button-height-medium: 4.8rem;
+  --pr-button-radius-medium: 1.92rem;
 
   --pr-app-height: 100vh;
   --pr-site-bar-height: 0rem;
