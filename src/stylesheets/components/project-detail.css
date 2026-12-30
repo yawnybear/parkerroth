@@ -21,6 +21,7 @@
 
   .project-detail__body {
     --_project-detail-padding: var(--op-space-large);
+    --_project-detail-inset: var(--_project-detail-padding); /* added around what's under the hero */
 
     /*
       The tallest a photo on its own (an opened image, a Street photo) can be and still show
@@ -46,6 +47,17 @@
         display: none;
       }
     }
+
+    /* Around a photo on its own, the panel is only as wide as the photo, and centered */
+    &:has(.project-detail__hero--full, .project-detail__viewer) {
+      align-self: center;
+      inline-size: fit-content;
+      max-inline-size: 100%;
+
+      .project-detail__content {
+        container-type: normal; /* a size container has no width of its own to fit */
+      }
+    }
   }
 
   .project-detail__content {
@@ -55,13 +67,13 @@
     gap: var(--op-space-3x-large);
   }
 
-  /* The hero (or an opened image) sits at the body's padding; everything under it, at twice that */
+  /* The hero (or an opened image) sits at the body's padding; everything under it, further in (not on phones) */
   .project-detail__details,
   .project-detail__gallery {
-    padding-inline: var(--_project-detail-padding);
+    padding-inline: var(--_project-detail-inset);
 
     &:last-child {
-      padding-block-end: var(--_project-detail-padding);
+      padding-block-end: var(--_project-detail-inset);
     }
   }
 
@@ -84,16 +96,14 @@
     &.project-detail__hero--full {
       aspect-ratio: var(--_project-detail-hero-ratio);
       block-size: auto;
-      inline-size: min(100%, var(--_project-detail-photo-height) * var(--_project-detail-hero-ratio));
-      margin-inline: auto;
+      inline-size: calc(var(--_project-detail-photo-height) * var(--_project-detail-hero-ratio));
+      max-inline-size: 100%; /* not min() above: the panel is sized from the width */
     }
   }
 
-  /* The panel keeps its full width, so it doesn't change as you step; narrower photos center in it */
   .project-detail__viewer {
     display: flex;
     align-items: flex-start;
-    justify-content: center;
   }
 
   .project-detail__viewer-image {
@@ -106,7 +116,8 @@
     border-radius: var(--pr-radius-m);
     aspect-ratio: var(--_project-detail-viewer-ratio);
     background-color: var(--pr-color-beige);
-    inline-size: min(100%, var(--_project-detail-photo-height) * var(--_project-detail-viewer-ratio));
+    inline-size: calc(var(--_project-detail-photo-height) * var(--_project-detail-viewer-ratio));
+    max-inline-size: 100%;
   }
 
   .project-detail__viewer-photo {
@@ -169,7 +180,8 @@
 
   @media (width <= 768px) {
     .project-detail__body {
-      --_project-detail-padding: var(--op-space-x-small);
+      --_project-detail-padding: var(--op-space-medium); /* with the photo's radius, makes the panel's */
+      --_project-detail-inset: 0rem;
     }
 
     .project-detail__content {

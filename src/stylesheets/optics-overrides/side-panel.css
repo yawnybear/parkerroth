@@ -9,6 +9,7 @@
 .side-panel {
   --_op-side-panel-width: 27rem;
 
+  overflow: hidden auto; /* in a very short window */
   padding: 3.6rem var(--op-space-large) var(--op-space-large);
   border-inline-end: var(--op-border-width-large) solid var(--pr-color-neutral);
   background-color: var(--op-color-background);
@@ -32,14 +33,24 @@
     overflow: visible;
     flex: 1 0 auto;
     flex-direction: column;
-    justify-content: flex-end; /* the nav sits at the bottom */
+    justify-content: space-between; /* the description at the top, the nav at the bottom */
     padding: 0;
     border: 0;
     margin: 0;
     background-color: transparent;
     block-size: auto;
     color: inherit;
+    gap: var(--op-space-large);
     inline-size: auto;
+  }
+
+  .side-panel__intro {
+    margin: 0;
+    color: var(--pr-color-sub-text-alt);
+    font-size: var(--op-font-medium);
+    font-weight: var(--op-font-weight-normal);
+    line-height: normal;
+    padding-inline: var(--op-space-small); /* lines up with the wordmark */
   }
 
   .side-panel__footer {
@@ -51,6 +62,7 @@
   @media (width <= 768px) {
     position: relative;
     z-index: var(--op-z-index-header);
+    overflow: visible;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -96,8 +108,13 @@
       }
     }
 
+    .side-panel__intro {
+      padding-inline: 0;
+    }
+
     /*
-      The nav sits at the bottom, so it unfolds up from there: the last item leads.
+      The nav sits at the bottom, so it unfolds up from there: the last item leads,
+      and the description comes in with the first.
       Uses `translate`, not `transform`, so it doesn't compete with the nav item's hover
       scale; fills backwards only, so nothing lingers once an item has landed.
     */
@@ -114,7 +131,7 @@
           visibility 375ms;
       }
 
-      .side-panel__menu:popover-open .nav-item {
+      .side-panel__menu:popover-open :is(.side-panel__intro, .nav-item) {
         animation: side-panel-item-unfold 320ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 
         &.nav-item:nth-last-child(2) {
@@ -125,13 +142,14 @@
           animation-delay: 120ms;
         }
 
+        &.side-panel__intro,
         &.nav-item:nth-last-child(n + 4) {
           animation-delay: 180ms;
         }
       }
 
       /* The opening played backwards, a little quicker: folds back down, first item first */
-      .side-panel__menu:not(:popover-open) .nav-item {
+      .side-panel__menu:not(:popover-open) :is(.side-panel__intro, .nav-item) {
         animation: side-panel-item-fold 240ms cubic-bezier(0.8, 0, 0.8, 0.2) forwards;
 
         &.nav-item:nth-child(2) {

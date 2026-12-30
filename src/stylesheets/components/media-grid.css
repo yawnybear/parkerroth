@@ -39,7 +39,7 @@
     }
 
     &:focus-visible {
-      outline: var(--op-border-width-large) solid var(--pr-color-blue);
+      outline: var(--op-border-width-large) solid var(--pr-color-focus);
       outline-offset: var(--op-space-3x-small);
     }
   }

@@ -81,7 +81,7 @@
 
   &:focus-visible {
     background-color: var(--pr-color-neutral);
-    box-shadow: 0 0 0 var(--op-border-width-large) var(--pr-color-blue);
+    box-shadow: 0 0 0 var(--op-border-width-large) var(--pr-color-focus);
     color: var(--pr-color-text);
     transform: scale(var(--pr-hover-scale));
   }
