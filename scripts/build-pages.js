@@ -10,7 +10,7 @@ const ROOT = path.join(__dirname, '..')
 const PHOTOS = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/images/photos.json'), 'utf8'))
 
 // Every page's meta description, and the About page's text
-const DESCRIPTION = 'Crafting thoughtful product design, documenting authentic moments on film, and sharing stories in everything I do.'
+const DESCRIPTION = 'Crafting thoughtful design, documenting authentic moments, and sharing stories in everything I do.'
 
 const LOREM = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.'
 const LOREM_LONG = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.'
@@ -46,7 +46,7 @@ const icon = (name, className = '') => {
 }
 
 // The site's one header: a sidebar on desktop; on mobile a pinned bar whose button opens
-// __menu (the nav), a native popover (side-panel.css, menu.js)
+// __menu (the description and nav), a native popover (side-panel.css, menu.js)
 // The logo is out of the tab order: it goes where the Design nav item does.
 const sidePanel = active => `<header class="side-panel">
   <a class="brand side-panel__brand" href="index.html" tabindex="-1">
@@ -59,6 +59,7 @@ const sidePanel = active => `<header class="side-panel">
     ${icon('x', 'side-panel__icon--close')}
   </button>
   <div class="side-panel__menu" id="site-menu" popover>
+    <p class="side-panel__intro">${DESCRIPTION}</p>
     <nav class="side-panel__footer" aria-label="Primary">
 ${NAV.map(item => {
   const isActive = item.key === active
