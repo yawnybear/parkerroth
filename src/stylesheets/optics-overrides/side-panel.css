@@ -88,66 +88,78 @@
       inset: var(--pr-site-bar-height) 0 0;
       overscroll-behavior: contain;
 
+      /* Not display: none, which Firefox can't hold back for the closing animation */
       &:not(:popover-open) {
-        display: none;
+        background-color: transparent;
         pointer-events: none;
+        visibility: hidden;
       }
     }
 
     /*
+      The nav sits at the bottom, so it unfolds up from there: the last item leads.
       Uses `translate`, not `transform`, so it doesn't compete with the nav item's hover
       scale; fills backwards only, so nothing lingers once an item has landed.
     */
     @media (prefers-reduced-motion: no-preference) {
-      .side-panel__menu {
-        /* The closing animation's total: 140ms + 60ms of delay */
+      /* The background is first in and last out, so the page behind never snaps into view */
+      .side-panel__menu:popover-open {
+        transition: background-color 240ms ease-out;
+      }
+
+      /* Both end with the closing animation: 240ms + 135ms of delay */
+      .side-panel__menu:not(:popover-open) {
         transition:
-          display 200ms allow-discrete,
-          overlay 200ms allow-discrete;
+          background-color 200ms ease-in-out 175ms,
+          visibility 375ms;
       }
 
       .side-panel__menu:popover-open .nav-item {
-        animation: side-panel-item-drop 320ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+        animation: side-panel-item-unfold 320ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 
-        &.nav-item:nth-child(2) {
+        &.nav-item:nth-last-child(2) {
           animation-delay: 60ms;
         }
 
-        &.nav-item:nth-child(3) {
+        &.nav-item:nth-last-child(3) {
           animation-delay: 120ms;
         }
 
-        &.nav-item:nth-child(n + 4) {
+        &.nav-item:nth-last-child(n + 4) {
           animation-delay: 180ms;
         }
       }
 
-      /* Last item leaves first; the easing is the opening one reversed */
+      /* The opening played backwards, a little quicker: folds back down, first item first */
       .side-panel__menu:not(:popover-open) .nav-item {
-        animation: side-panel-item-lift 140ms cubic-bezier(0.8, 0, 0.8, 0.2) forwards;
+        animation: side-panel-item-fold 240ms cubic-bezier(0.8, 0, 0.8, 0.2) forwards;
 
-        &.nav-item:nth-last-child(2) {
-          animation-delay: 30ms;
+        &.nav-item:nth-child(2) {
+          animation-delay: 45ms;
         }
 
-        &.nav-item:nth-last-child(n + 3) {
-          animation-delay: 60ms;
+        &.nav-item:nth-child(3) {
+          animation-delay: 90ms;
+        }
+
+        &.nav-item:nth-child(n + 4) {
+          animation-delay: 135ms;
         }
       }
     }
   }
 }
 
-@keyframes side-panel-item-drop {
+@keyframes side-panel-item-unfold {
   from {
     opacity: 0;
-    translate: 0 -2.4rem;
+    translate: 0 var(--op-space-large); /* the menu's padding: any further and it could scroll */
   }
 }
 
-@keyframes side-panel-item-lift {
+@keyframes side-panel-item-fold {
   to {
     opacity: 0;
-    translate: 0 -0.8rem;
+    translate: 0 var(--op-space-large);
   }
 }
