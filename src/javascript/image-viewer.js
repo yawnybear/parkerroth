@@ -31,6 +31,10 @@ PageContent.onLoad((main, signal) => {
 
   let viewer = null
   let current = null
+  let target = null // the image asked for: ahead of current until a transition has rendered it
+  let transition = null
+  let updatePending = false
+  let closing = false // waiting for history.back()
   // Scroll position of the project content, restored when stepping back out
   const scroller = body.closest('.app-body') ?? document.scrollingElement
   let projectScroll = 0
@@ -51,11 +55,11 @@ PageContent.onLoad((main, signal) => {
   function updateSteppers(n) {
     const focused = document.activeElement
     if (stepperGroup) stepperGroup.hidden = n === null
+    if (pageStepperGroup) pageStepperGroup.hidden = n !== null
     steppers.forEach(button => {
       const to = n === null ? null : neighbour(n, button.dataset.imageStep)
       button.disabled = !to
       if (to?.dataset.imageSrc) new Image().src = to.dataset.imageSrc // ready for the next press
-    if (pageStepperGroup) pageStepperGroup.hidden = n !== null
     })
     // The focused button reached its end: keep focus in the pair
     if (focused?.disabled && steppers.includes(focused)) steppers.find(b => !b.disabled)?.focus({ preventScroll: true })
@@ -78,7 +82,7 @@ PageContent.onLoad((main, signal) => {
     updateClose(n)
     viewer?.remove()
     viewer = null
-    current = n
+    current = target = n
 
     if (n === null) {
       body.classList.remove('project-detail__body--viewing')
@@ -139,32 +143,49 @@ PageContent.onLoad((main, signal) => {
     scroller.scrollTop = 0
   }
 
+  const clearNames = () => {
+    body.querySelectorAll('[style*="view-transition-name"]').forEach(el => { el.style.viewTransitionName = '' })
+  }
+
   // Morph between the image's container and the viewer
   function transitionTo(n) {
-    if (n === current) return
+    if (n === target) return
+    target = n
+    if (updatePending) return // about to render: it picks up the new target
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (!document.startViewTransition || reduced) return render(n)
+    if (!document.startViewTransition || reduced || document.hidden) return render(n)
 
     const previous = current
     // Opening: thumbnail -> viewer. Closing: viewer -> the thumbnail it came from.
     const from = previous === null ? containerOf(sourceFor(n)) : viewer.firstElementChild
+    clearNames()
     from.style.viewTransitionName = VT_NAME
     // Lets page-transitions.css keep the body as one container that only swaps content
     document.documentElement.dataset.imageTransition = n === null ? 'close' : 'open'
-    const transition = document.startViewTransition(() => {
+    const before = PageContent.morphBox(body)
+    PageContent.holdFooter()
+    updatePending = true
+    const started = transition = document.startViewTransition(() => {
+      updatePending = false
+      if (signal.aborted || target === previous) return // left the page, or changed back
       from.style.viewTransitionName = ''
-      render(n)
-      const to = n === null ? containerOf(sourceFor(previous)) : viewer.firstElementChild
+      render(target)
+      PageContent.holdFooter()
+      PageContent.keepMorphOnScreen(started, before, PageContent.morphBox(body))
+      const to = target === null ? containerOf(sourceFor(previous)) : viewer.firstElementChild
       to.style.viewTransitionName = VT_NAME
     })
-    transition.finished.finally(() => {
-      body.querySelectorAll('[style*="view-transition-name"]').forEach(el => { el.style.viewTransitionName = '' })
+    started.ready.catch(() => {}) // the animation was skipped
+    started.finished.catch(reportError).finally(() => {
+      if (transition !== started) return // a newer one is using the names
+      transition = null
+      clearNames()
       delete document.documentElement.dataset.imageTransition
     })
   }
 
   function go(n) {
-    if (n === current) return
+    if (n === target) return
     history.pushState({ ...history.state, image: n, openedFromProject: n !== null }, '', n === null ? projectHref : `?image=${n}`)
     transitionTo(n)
   }
@@ -179,7 +200,7 @@ PageContent.onLoad((main, signal) => {
 
   // Step to the previous / next image
   steppers.forEach(button => button.addEventListener('click', () => {
-    if (current === null) return
+    if (current === null || target === null || closing) return
     const to = neighbour(current, button.dataset.imageStep)
     if (!to) return
     const n = Number(to.dataset.imageIndex)
@@ -193,7 +214,11 @@ PageContent.onLoad((main, signal) => {
     if (current === null) return
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
     event.preventDefault()
-    if (history.state?.openedFromProject) return history.back()
+    if (closing || target === null) return // pressed again: one step back is enough
+    if (history.state?.openedFromProject) {
+      closing = true
+      return history.back()
+    }
     history.replaceState({ ...history.state, image: null }, '', projectHref)
     transitionTo(null)
   }, { signal })
@@ -211,6 +236,7 @@ PageContent.onLoad((main, signal) => {
 
   // Back / forward between this project's images (other pages are soft-navigation.js's)
   window.addEventListener('popstate', () => {
+    closing = false
     if ((location.pathname.split('/').pop() || 'index.html') === projectHref) transitionTo(imageFromUrl())
   }, { signal })
 
