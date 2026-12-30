@@ -2,8 +2,11 @@
   --_carousel-bleed: 0rem;
   --_carousel-gap: var(--op-space-large); /* a gallery's gap (media-grid.css) */
 
-  /* Vertical room so cards scaled on hover aren't clipped (overflow-x also clips y) */
-  --_carousel-hover-room: var(--op-space-small);
+  /*
+    Vertical room so cards scaled on hover, and their focus ring, aren't clipped (overflow-x
+    also clips y). All of the gap to the header above and the section below.
+  */
+  --_carousel-hover-room: var(--op-space-large);
 
   display: flex;
   min-inline-size: 0;

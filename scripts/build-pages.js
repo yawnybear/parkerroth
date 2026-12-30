@@ -112,10 +112,11 @@ ${count ? `    <div class="content-header__aside">
     </div>`}
   </header>`
 
-// A labelled row of cards. stacked: the first is large, and the others pair up beside it.
+// A labelled row of cards. Its track is out of the tab order, as is .app-body: Firefox makes
+// anything that scrolls a tab stop of its own. stacked: the first is large, and the others pair up beside it.
 const carousel = ({ label, cards, stacked }) => `<section class="carousel carousel--full-bleed${stacked ? ' carousel--stacked' : ''}" data-carousel aria-label="${label}">
 ${sectionHeader(label)}
-  <ul class="carousel__track" data-carousel-track>
+  <ul class="carousel__track" data-carousel-track tabindex="-1">
 ${cards.map(card => `    <li class="carousel__item">\n${indent(card, 6)}\n    </li>`).join('\n')}
   </ul>
 </section>`
@@ -131,8 +132,9 @@ ${projects.map(({ href, name, cover }) => `    <li><a class="media-grid__link" h
   </ul>
 </section>`
 
+// Its logo is out of the tab order too, as in the side panel
 const siteFooter = `<footer class="site-footer page-content__footer">
-  <a class="brand brand--initials" href="index.html" aria-label="Parker Douglas Roth">PdR</a>
+  <a class="brand brand--initials" href="index.html" tabindex="-1" aria-label="Parker Douglas Roth">PdR</a>
   <div class="site-footer__credits">
     <p class="site-footer__credit">Designed by a human</p>
     <p class="site-footer__credit">In Greenville, South Carolina</p>
@@ -195,7 +197,7 @@ ${speculationRules}</head>
 <body>
   <div class="app-with-sidebar">
 ${indent(sidePanel(active), 4)}
-    <div class="app-body">
+    <div class="app-body" tabindex="-1">
       <div class="page-content">
         <main class="page-content__main">
 ${indent(main, 10)}
