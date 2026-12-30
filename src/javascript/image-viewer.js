@@ -7,8 +7,9 @@
 // reloads to the same page). Changes morph the image between its container and the
 // viewer with a same-document view transition where supported.
 // While an image is open, the previous / next buttons beside the X step through the
-// project's images. A step takes the open image's place in the history (Back still
-// returns to the project) and swaps without a morph, so it can be pressed repeatedly.
+// project's images, in place of any that step between projects. A step takes the open
+// image's place in the history (Back still returns to the project) and swaps without a
+// morph, so it can be pressed repeatedly.
 // Runs again whenever soft-navigation.js swaps in new page content.
 PageContent.onLoad((main, signal) => {
   const VT_NAME = 'project-image'
@@ -20,6 +21,7 @@ PageContent.onLoad((main, signal) => {
   if (!sources.length) return
 
   const stepperGroup = main.querySelector('[data-image-steppers]')
+  const pageStepperGroup = main.querySelector('[data-page-steppers]')
   const steppers = [...main.querySelectorAll('[data-image-step]')]
   const closeLink = main.querySelector('[data-close]')
   const closeHref = closeLink?.getAttribute('href')
@@ -53,6 +55,7 @@ PageContent.onLoad((main, signal) => {
       const to = n === null ? null : neighbour(n, button.dataset.imageStep)
       button.disabled = !to
       if (to?.dataset.imageSrc) new Image().src = to.dataset.imageSrc // ready for the next press
+    if (pageStepperGroup) pageStepperGroup.hidden = n !== null
     })
     // The focused button reached its end: keep focus in the pair
     if (focused?.disabled && steppers.includes(focused)) steppers.find(b => !b.disabled)?.focus({ preventScroll: true })

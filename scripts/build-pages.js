@@ -228,17 +228,22 @@ ${buttons.map(button => `  ${button}`).join('\n')}
 const imageSteppers = () => stepperGroup(Object.entries(STEPS).map(([step, [label, iconName]]) =>
   `<button class="btn btn--icon" type="button" data-image-step="${step}" aria-label="${label} image">${icon(iconName)}</button>`), ' data-image-steppers hidden')
 
-// A gallery where each photo is its own page: links to its neighbours, disabled at the ends
-const pageSteppers = neighbours => stepperGroup(Object.entries(STEPS).map(([step, [label, iconName]]) => {
+// A page opened from a gallery: links to its neighbours there, disabled at the ends. If the
+// page has images of its own, their buttons take these ones' place while one is open.
+const pageSteppers = ({ noun, ...neighbours }) => stepperGroup(Object.entries(STEPS).map(([step, [label, iconName]]) => {
   const to = neighbours[step]
+  const preload = to?.video?.poster ?? to?.cover
   return to
-    ? `<a class="btn btn--icon" href="${to.href}" data-page-step="${step}" data-preload="${to.cover.large}" aria-label="${label} photo">${icon(iconName)}</a>`
-    : `<button class="btn btn--icon" type="button" data-page-step="${step}" aria-label="${label} photo" disabled>${icon(iconName)}</button>`
-}))
+    ? `<a class="btn btn--icon" href="${to.href}" data-page-step="${step}"${preload ? ` data-preload="${preload.large}"` : ''} aria-label="${label} ${noun}">${icon(iconName)}</a>`
+    : `<button class="btn btn--icon" type="button" data-page-step="${step}" aria-label="${label} ${noun}" disabled>${icon(iconName)}</button>`
+}), ' data-page-steppers')
 
 // name: the page's (hidden) heading, when its body has none
 const detail = ({ name, trail, closeHref, body, neighbours }) => {
-  const steppers = neighbours ? pageSteppers(neighbours) : body.includes('data-image-index') ? imageSteppers() : ''
+  const steppers = [
+    neighbours && pageSteppers(neighbours),
+    body.includes('data-image-index') && imageSteppers(),
+  ].filter(Boolean).join('\n')
   return `<article class="project-detail">
 ${body.includes('<h1') ? '' : `  <h1 class="sr-only">${name}</h1>\n`}  <header class="content-header content-header--sticky" data-floating-header>
     <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -473,7 +478,7 @@ const placeholders = (key, count) =>
 // card: 'default' or 'small' (just a picture) in a row, or 'tile' in a gallery; tags: which cards show placeholder tags.
 // count: placeholder projects, or projects: real ones ({ name, href, cover, photos }; large: a card with its picture on top;
 // summary: the card's own copy; tags: its roles; year: shown on its page).
-// steps: its pages are single photos, with previous / next buttons between them.
+// noun: what the previous / next buttons between a gallery's pages call them, if not projects.
 // body: the detail page's layout, given the project.
 const CATEGORIES = [
   { key: 'product', label: 'Product', page: 'index.html', nav: 'design', projects: [propertyIntel, ...placeholders('product', 3)], card: 'default', tags: [4],
@@ -492,7 +497,7 @@ const CATEGORIES = [
     body: project => [vimeo(project.video, project.name), copy(project)] },
   { key: 'photo-documentary', label: 'Documentary', page: 'photo.html', nav: 'photo', projects: documentaryProjects, card: 'default',
     body: project => [heroPhoto(project.cover, project.name), copy(project), photoGrid(project.photos)] },
-  { key: 'photo', label: 'Street', page: 'photo.html', nav: 'photo', projects: streetProjects, card: 'tile', steps: true,
+  { key: 'photo', label: 'Street', page: 'photo.html', nav: 'photo', projects: streetProjects, card: 'tile', noun: 'photo',
     body: ({ name, cover }) => [fullPhoto(cover, name)] },
 ]
 
@@ -560,7 +565,10 @@ for (const category of CATEGORIES) {
         trail: [{ label: category.label, href: category.page }, { label: project.crumb ?? project.name }],
         closeHref: category.page,
         body: category.body(project).join('\n'),
-        neighbours: category.steps ? { prev: projects[i - 1], next: projects[i + 1] } : null,
+        // A card's page stays focused on its project
+        neighbours: category.card === 'tile'
+          ? { noun: category.noun ?? 'project', prev: projects[i - 1], next: projects[i + 1] }
+          : null,
       }),
     })
   }
